@@ -10097,7 +10097,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       { class: "nav-foot" },
       h("div", { class: "nav-sep" }),
       h("div", { class: "nav-head", title: "Alle Daten bleiben auf diesem Rechner." }, h("span", { style: { display: "inline-flex", gap: "6px", alignItems: "center" } }, icon("lock"), "Offline · keine Datenübertragung")),
-      h("div", { class: "nav-head", style: { opacity: ".7" } }, "Version 0.11.0")
+      h("div", { class: "nav-head", style: { opacity: ".7" } }, "Version 0.11.1")
     ));
   }
   function renderTitle() {
@@ -14376,7 +14376,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     S.log = [];
     S.prog = { text: "Verbinde …", done: 0, total: 0 };
     S.ac = new AbortController();
-    addLog("Start (Werkbank 0.11.0, " + (S.demo ? "Demo" : "Port " + (S.portIdx + 1)) + ")");
+    addLog("Start (Werkbank 0.11.1, " + (S.demo ? "Demo" : "Port " + (S.portIdx + 1)) + ")");
     try {
       paint2();
     } catch (e) {
@@ -14758,7 +14758,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   async function laden() {
     const r = await nf("adapter", void 0, 6e4);
     if (!r.ok) {
-      S2.err = r.err || "Netzwerkkarten nicht lesbar.";
+      S2.err = r.err === "unbekannte Route" ? "Die laufende DDC-Werkbank.exe ist noch die alte Version (ohne Netzwerk-Scanner). Bitte das Konsolenfenster der .exe schließen, die neue DDC-Werkbank.exe aus der ZIP (Version 0.11 oder neuer) in den Werkbank-Ordner kopieren und starten." : r.err || "Netzwerkkarten nicht lesbar.";
       S2.liste = null;
       return;
     }
@@ -17313,7 +17313,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   init_persist();
   init_wtgml();
   var api = {
-    version: "0.11.0",
+    version: "0.11.1",
     register: ALL,
     state: APP,
     curC,

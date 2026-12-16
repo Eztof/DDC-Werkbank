@@ -53,7 +53,12 @@ async function busy(key, fn) {
 
 async function laden() {
   const r = await nf("adapter", undefined, 60000);
-  if (!r.ok) { S.err = r.err || "Netzwerkkarten nicht lesbar."; S.liste = null; return; }
+  if (!r.ok) {
+    S.err = r.err === "unbekannte Route"
+      ? "Die laufende DDC-Werkbank.exe ist noch die alte Version (ohne Netzwerk-Scanner). Bitte das Konsolenfenster der .exe schließen, die neue DDC-Werkbank.exe aus der ZIP (Version 0.11 oder neuer) in den Werkbank-Ordner kopieren und starten."
+      : r.err || "Netzwerkkarten nicht lesbar.";
+    S.liste = null; return;
+  }
   S.err = ""; S.liste = r; S.vorher = r.vorher || [];
   r.adapter.sort((a, b) => (a.typ === "ethernet" ? 0 : 1) - (b.typ === "ethernet" ? 0 : 1) || (b.link ? 1 : 0) - (a.link ? 1 : 0));
   if (!cur()) S.sel = (r.adapter.find(a => a.typ === "ethernet") || r.adapter[0] || {}).name || "";
