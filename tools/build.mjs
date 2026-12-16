@@ -18,6 +18,7 @@ async function build() {
     entryPoints: [path.join(UI, "main.js")],
     bundle: true, write: false, format: "iife", target: "es2020",
     charset: "utf8", legalComments: "none", logLevel: "warning",
+    loader: { ".html": "text" },
     define: { __WB_VERSION__: JSON.stringify(PKG.version) }
   });
   const stylesDir = path.join(UI, "styles");

@@ -33,6 +33,8 @@ src/ui/                 Oberfläche (wird zu EINER HTML-Datei gebaut)
                         (Protokoll: docs/P90-PROTOKOLL.md)
   shell/                Fenster-Gerüst, Navigation, Suche, Laden
   views/                Ansichten: Start/Übersicht, Datenpunkte, Programm, Befunde/Zeit, Online, DDC3000 sichern
+  trend/                Trendviewer: trendviewer.html (eigenständiger Viewer, eingebettet als Rahmen),
+                        trend.js (Ansicht + Format „Trenddatei“ für .xml mit <TREND>)
   wartung/              Wartungsdoku: Generator, Anlagen, WTGML, Ansicht, Verknüpfung, Zu-/Abluft,
                         in-datenpunkten.js (Doku-Spalte/Filter/Knopf in den Datenpunkten)
   styles/               CSS, in Nummern-Reihenfolge zusammengefügt

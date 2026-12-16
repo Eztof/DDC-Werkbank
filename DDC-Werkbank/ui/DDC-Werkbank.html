@@ -127,6 +127,9 @@ svg.i { width: 16px; height: 16px; flex: none; display: inline-block; vertical-a
 .stack { display: flex; flex-direction: column; gap: 8px; }
 .ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Trendviewer: eingebetteter Rahmen über dem Inhaltsbereich (bleibt beim Ansichtswechsel erhalten) */
+.trend-host { position: fixed; z-index: 10; background: #ececec; }
+.trend-frame { display: block; width: 100%; height: 100%; border: 0; }
 /* ---------- Karten ---------- */
 .card { background: var(--card); border: 1px solid var(--stroke); border-radius: 8px; padding: 16px 18px; box-shadow: var(--shadow-1); }
 .card.tight { padding: 0; overflow: hidden; }
@@ -2261,19 +2264,19 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             if (sn) handFed.add(sn.id);
             if (isNaN(st) || st === 9) continue;
             const req = vBool(pe(paraOf(n, "1")));
-            const place = nodePlace(C, n);
+            const place2 = nodePlace(C, n);
             const stxt = stateName(sn, st);
             const ref = { node: sn ? sn.id : n.id };
             if (st === 0 && req) add(
               "err",
               "Handeingriff",
-              place + ": Hand AUS blockiert Anforderung",
+              place2 + ": Hand AUS blockiert Anforderung",
               `Die Automatik fordert EIN (${n.type} Para 1), der Handschalter steht auf „${stxt}“. ${n.type === "H901" ? "Die Pumpe" : "Das Aggregat"} bleibt aus.`,
               ref
             );
-            else if (st === 0) add("warn", "Handeingriff", place + ": Handschalter AUS", `Von Hand abgeschaltet (${n.type}). Aktuell keine Anforderung der Automatik.`, ref);
-            else if (st === 1) add("warn", "Handeingriff", place + ": Hand EIN (Dauerbetrieb)", req ? "Automatik fordert ebenfalls EIN." : "Automatik fordert AUS – läuft trotzdem.", ref);
-            else add("warn", "Handeingriff", place + ": Handschalter „" + stxt + "“", "Schalter nicht auf Automatik.", ref);
+            else if (st === 0) add("warn", "Handeingriff", place2 + ": Handschalter AUS", `Von Hand abgeschaltet (${n.type}). Aktuell keine Anforderung der Automatik.`, ref);
+            else if (st === 1) add("warn", "Handeingriff", place2 + ": Hand EIN (Dauerbetrieb)", req ? "Automatik fordert ebenfalls EIN." : "Automatik fordert AUS – läuft trotzdem.", ref);
+            else add("warn", "Handeingriff", place2 + ": Handschalter „" + stxt + "“", "Schalter nicht auf Automatik.", ref);
           }
           for (const n of N.values()) {
             if (n.ghost || n.type !== "S_01" || handFed.has(n.id)) continue;
@@ -9455,9 +9458,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       det.appendChild(table2(more));
       main.appendChild(det);
     }
-    const ready = () => plan.filter((x) => x.fsel.value !== "" && (x.fsel.closest("details") ? x.fsel.closest("details").open : true));
+    const ready2 = () => plan.filter((x) => x.fsel.value !== "" && (x.fsel.closest("details") ? x.fsel.closest("details").open : true));
     main.appendChild(h("div", { class: "row", style: { marginTop: "10px" } }, btn("Alle sichtbaren mit gewählter Anlage aufnehmen", "plus", () => {
-      const r = ready();
+      const r = ready2();
       if (!r.length) {
         toast("Bei keiner sichtbaren Klemme ist eine Anlage gewählt.", "warn");
         return;
@@ -10047,7 +10050,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       { class: "nav-foot" },
       h("div", { class: "nav-sep" }),
       h("div", { class: "nav-head", title: "Alle Daten bleiben auf diesem Rechner." }, h("span", { style: { display: "inline-flex", gap: "6px", alignItems: "center" } }, icon("lock"), "Offline · keine Datenübertragung")),
-      h("div", { class: "nav-head", style: { opacity: ".7" } }, "Version 0.9.3")
+      h("div", { class: "nav-head", style: { opacity: ".7" } }, "Version 0.10.0")
     ));
   }
   function renderTitle() {
@@ -10368,6 +10371,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       init_pipeline();
       init_persist();
       ICONS = {
+        trend: "M3.5 20.5h17M3.5 3.5v17M6 16l4-5 3 3 5-7 2.5 2.5",
         home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z",
         overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
         table: "M4 5h16v14H4zM4 9.5h16M4 14h16M9.5 9.5V19",
@@ -14248,7 +14252,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     S.log = [];
     S.prog = { text: "Verbinde …", done: 0, total: 0 };
     S.ac = new AbortController();
-    addLog("Start (Werkbank 0.9.3, " + (S.demo ? "Demo" : "Port " + (S.portIdx + 1)) + ")");
+    addLog("Start (Werkbank 0.10.0, " + (S.demo ? "Demo" : "Port " + (S.portIdx + 1)) + ")");
     try {
       paint2();
     } catch (e) {
@@ -14564,6 +14568,1978 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     }
   });
 
+  // src/ui/trend/trend.js
+  init_ext();
+  init_util();
+
+  // src/ui/trend/trendviewer.html
+  var trendviewer_default = `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Trendviewer</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    color: #1a1a1a;
+    background: #ececec;
+    overflow: hidden;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+
+  /* --- Menüleiste --- */
+  .menubar {
+    background: #e4e4e4;
+    border-bottom: 1px solid #b0b0b0;
+    padding: 2px 4px;
+    user-select: none;
+  }
+  .menubar > span {
+    display: inline-block;
+    padding: 3px 9px;
+    cursor: default;
+  }
+  .menubar > span:hover { background: #c8d8ee; }
+
+  /* --- Werkzeugleiste --- */
+  .toolbar {
+    background: #f3f3f3;
+    border-bottom: 1px solid #b8b8b8;
+    padding: 4px 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    min-height: 30px;
+  }
+  .toolbar button, .toolbar label.button {
+    font: inherit;
+    background: #fafafa;
+    border: 1px solid #a8a8a8;
+    padding: 3px 9px;
+    cursor: pointer;
+    border-radius: 2px;
+    color: #1a1a1a;
+  }
+  .toolbar button:hover, .toolbar label.button:hover {
+    background: #eaeaea;
+    border-color: #888;
+  }
+  .toolbar button:active { background: #d8d8d8; }
+  .toolbar button:disabled {
+    color: #888; cursor: default; background: #f3f3f3;
+  }
+  .toolbar .sep {
+    width: 1px; height: 20px;
+    background: #c0c0c0;
+    margin: 0 4px;
+  }
+  .toolbar select, .toolbar input[type="datetime-local"], .toolbar input[type="number"], .toolbar input[type="text"] {
+    font: inherit;
+    padding: 2px 4px;
+    border: 1px solid #a8a8a8;
+    background: #fff;
+    border-radius: 2px;
+  }
+  .toolbar input[type="number"] { width: 70px; }
+  .toolbar .label { color: #444; padding: 0 2px; }
+
+  /* --- Layout --- */
+  .main {
+    display: flex;
+    height: calc(100% - 32px - 36px - 24px);
+  }
+  .sidebar {
+    width: 320px;
+    min-width: 220px;
+    background: #f7f7f7;
+    border-right: 1px solid #b8b8b8;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-section {
+    border-bottom: 1px solid #d0d0d0;
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-section .head {
+    padding: 4px 8px;
+    background: #e8e8e8;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 1px solid #d0d0d0;
+    user-select: none;
+    cursor: default;
+  }
+  .sidebar-section .body {
+    padding: 6px 8px;
+  }
+
+  /* Kanalliste */
+  .channels {
+    flex: 1;
+    overflow: auto;
+    background: #fff;
+  }
+  .channels .filter {
+    padding: 4px 6px;
+    background: #f0f0f0;
+    border-bottom: 1px solid #d0d0d0;
+    position: sticky; top: 0;
+    z-index: 1;
+  }
+  .channels .filter input {
+    width: 100%;
+    font: inherit;
+    padding: 2px 4px;
+    border: 1px solid #a8a8a8;
+    background: #fff;
+  }
+  .file-group {
+    border-bottom: 1px solid #e4e4e4;
+  }
+  .file-group .file-title {
+    padding: 3px 6px;
+    background: #ededed;
+    font-weight: 600;
+    font-size: 11px;
+    color: #333;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .file-group .file-title .x {
+    color: #888;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .file-group .file-title .x:hover { color: #c00; }
+  .ch-item {
+    display: flex;
+    align-items: center;
+    padding: 2px 6px;
+    gap: 4px;
+    border-bottom: 1px solid #f3f3f3;
+    cursor: default;
+    line-height: 1.35;
+  }
+  .ch-item:hover { background: #f0f6fc; }
+  .ch-item.active { background: #d8e6f6; }
+  .ch-item input[type="checkbox"] { margin: 0; }
+  .ch-item .swatch {
+    width: 14px; height: 10px;
+    border: 1px solid #555;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .ch-item .name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ch-item .name small {
+    color: #777;
+    margin-left: 6px;
+    font-size: 10px;
+  }
+
+  /* Y-Achse Steuerung */
+  .control-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 8px;
+    align-items: center;
+  }
+  .control-grid label { color: #333; }
+  .control-grid input, .control-grid select {
+    font: inherit;
+    padding: 2px 4px;
+    border: 1px solid #a8a8a8;
+    background: #fff;
+    width: 100%;
+  }
+  .control-grid input:disabled, .control-grid select:disabled {
+    background: #efefef; color: #888;
+  }
+  .radio-row {
+    display: flex; gap: 12px; padding: 2px 0;
+  }
+  .radio-row label { display: flex; align-items: center; gap: 4px; }
+
+  /* --- Chart --- */
+  .chart-area {
+    flex: 1;
+    position: relative;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  #chart { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  .chart-overlay {
+    position: absolute;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid #888;
+    padding: 4px 6px;
+    font-size: 11px;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.15);
+    z-index: 5;
+  }
+  .empty-hint {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: #888;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+    user-select: none;
+  }
+  .drop-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(80, 130, 200, 0.10);
+    border: 2px dashed #5078b4;
+    display: none;
+    z-index: 10;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #2a4a78;
+    font-weight: 600;
+  }
+  .drop-overlay.show { display: flex; }
+
+  /* --- Statuszeile --- */
+  .statusbar {
+    height: 24px;
+    background: #e4e4e4;
+    border-top: 1px solid #b0b0b0;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 11px;
+    color: #333;
+    overflow: hidden;
+  }
+  .statusbar .grow { flex: 1; }
+  .statusbar .mono {
+    font-family: "Consolas", "Lucida Console", monospace;
+  }
+
+  /* --- Eigenschaftsdialog --- */
+  .dialog-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.25);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .dialog-backdrop.show { display: flex; }
+  .dialog {
+    background: #f3f3f3;
+    border: 1px solid #888;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    min-width: 360px;
+  }
+  .dialog .head {
+    background: linear-gradient(to bottom, #4a6ea8, #2e4f80);
+    color: #fff;
+    padding: 4px 8px;
+    font-weight: 600;
+    display: flex; justify-content: space-between;
+    user-select: none;
+  }
+  .dialog .head .x {
+    cursor: pointer; padding: 0 4px;
+  }
+  .dialog .body { padding: 10px 12px; }
+  .dialog .foot {
+    padding: 6px 10px;
+    border-top: 1px solid #d0d0d0;
+    text-align: right;
+  }
+  .dialog .foot button {
+    font: inherit;
+    background: #fafafa;
+    border: 1px solid #a8a8a8;
+    padding: 4px 14px;
+    margin-left: 6px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .dialog .foot button:hover { background: #eaeaea; }
+
+  /* Legende unter Chart */
+  .legend-panel {
+    height: 36px;
+    background: #f7f7f7;
+    border-top: 1px solid #d0d0d0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    padding: 4px 8px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 14px;
+    font-size: 11px;
+    vertical-align: middle;
+  }
+  .legend-item .swatch {
+    width: 18px; height: 3px;
+    border-radius: 1px;
+  }
+  .legend-item .val {
+    font-family: "Consolas", monospace;
+    color: #333;
+    background: #fff;
+    border: 1px solid #d0d0d0;
+    padding: 0 4px;
+  }
+
+  /* Scrollbars in Tools-Stil */
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track { background: #f0f0f0; }
+  ::-webkit-scrollbar-thumb { background: #c0c0c0; border: 1px solid #a0a0a0; }
+  ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+  /* Hilfsklassen */
+  .row { display: flex; align-items: center; gap: 6px; }
+  hr.thin { border: 0; border-top: 1px solid #d4d4d4; margin: 6px 0; }
+  .muted { color: #777; }
+
+  /* Werkbank: Spaltenlayout, damit eine umbrechende Werkzeugleiste (schmales
+     Fenster neben der Navigation) Legende und Statuszeile nicht hinausschiebt */
+  body { display: flex; flex-direction: column; }
+  body > .menubar, body > .toolbar, body > .legend-panel, body > .statusbar { flex-shrink: 0; }
+  body > .main { flex: 1; height: auto; min-height: 0; }
+</style>
+</head>
+<body>
+
+<div class="menubar">
+  <span id="menu-file">Datei</span>
+  <span id="menu-view">Ansicht</span>
+  <span id="menu-export">Export</span>
+  <span id="menu-help">Hilfe</span>
+</div>
+
+<div class="toolbar">
+  <label class="button" for="file-input">Trenddatei öffnen…</label>
+  <input id="file-input" type="file" accept=".xml" multiple style="display:none">
+  <button id="btn-clear">Alle entfernen</button>
+  <span class="sep"></span>
+
+  <span class="label">Zeitbereich:</span>
+  <button data-range="1h">1 Std</button>
+  <button data-range="6h">6 Std</button>
+  <button data-range="1d">1 Tag</button>
+  <button data-range="3d">3 Tage</button>
+  <button data-range="7d">7 Tage</button>
+  <button data-range="all">Gesamt</button>
+  <span class="sep"></span>
+
+  <span class="label">Von:</span>
+  <input id="x-from" type="datetime-local" step="1">
+  <span class="label">Bis:</span>
+  <input id="x-to" type="datetime-local" step="1">
+  <button id="btn-apply-x">Übernehmen</button>
+  <span class="sep"></span>
+
+  <button id="btn-reset-zoom" title="Zoom zurücksetzen">Zoom zurück</button>
+  <button id="btn-prev-zoom" title="Vorheriger Zoom">←</button>
+  <span class="sep"></span>
+
+  <button id="btn-export-png">PNG exportieren</button>
+  <button id="btn-export-csv">CSV exportieren</button>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-section" style="flex:1; min-height:0;">
+      <div class="head">Datenpunkte</div>
+      <div class="channels" id="channel-list">
+        <div class="filter">
+          <input id="ch-filter" type="text" placeholder="Filter…">
+        </div>
+        <div id="channels-body">
+          <div style="padding:10px; color:#888;">Keine Datei geladen.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="head">Y-Achse</div>
+      <div class="body">
+        <div class="radio-row">
+          <label><input type="radio" name="ymode" value="auto" checked> Automatisch</label>
+          <label><input type="radio" name="ymode" value="manual"> Manuell</label>
+        </div>
+        <div class="radio-row">
+          <label><input type="radio" name="ymode" value="normalized"> Normiert (pro Kanal)</label>
+        </div>
+        <div class="control-grid" style="margin-top:4px;">
+          <label>Min:</label><input id="y-min" type="number" step="any" disabled>
+          <label>Max:</label><input id="y-max" type="number" step="any" disabled>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="head">Darstellung</div>
+      <div class="body">
+        <div class="control-grid">
+          <label>Linienstil:</label>
+          <select id="opt-style">
+            <option value="auto">Automatisch (Treppe für Binär)</option>
+            <option value="line">Linie</option>
+            <option value="step">Treppe</option>
+            <option value="points">Nur Punkte</option>
+            <option value="linepoints">Linie + Punkte</option>
+          </select>
+          <label>Linienstärke:</label>
+          <select id="opt-linewidth">
+            <option value="1">dünn</option>
+            <option value="1.5" selected>normal</option>
+            <option value="2">stark</option>
+            <option value="3">sehr stark</option>
+          </select>
+        </div>
+        <hr class="thin">
+        <label><input id="opt-grid" type="checkbox" checked> Gitter anzeigen</label><br>
+        <label><input id="opt-crosshair" type="checkbox" checked> Fadenkreuz</label><br>
+        <label><input id="opt-legend" type="checkbox" checked> Legende</label><br>
+        <label><input id="opt-antialias" type="checkbox" checked> Kantenglättung</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-area" id="chart-area">
+    <canvas id="chart"></canvas>
+    <div class="empty-hint" id="empty-hint">
+      Trenddatei (.xml) per „Datei öffnen…" laden oder hierher ziehen.<br>
+      <span class="muted" style="font-size:12px;">Mehrere Dateien werden zusammengeführt.</span>
+    </div>
+    <div class="chart-overlay" id="cursor-box" style="display:none"></div>
+    <div class="drop-overlay" id="drop-overlay">Datei loslassen, um zu laden</div>
+  </div>
+</div>
+
+<div class="legend-panel" id="legend-panel"></div>
+
+<div class="statusbar">
+  <span id="status-cursor" class="mono">Cursor: —</span>
+  <span id="status-info">Bereit.</span>
+  <span class="grow"></span>
+  <span id="status-files">0 Dateien · 0 Kanäle sichtbar</span>
+</div>
+
+<!-- Eigenschaftsdialog -->
+<div class="dialog-backdrop" id="props-backdrop">
+  <div class="dialog" id="props-dialog">
+    <div class="head">
+      <span id="props-title">Kanal-Eigenschaften</span>
+      <span class="x" id="props-close">✕</span>
+    </div>
+    <div class="body">
+      <div class="control-grid">
+        <label>Name:</label><input id="props-name" type="text">
+        <label>Farbe:</label><input id="props-color" type="color">
+        <label>Linienstärke:</label>
+        <select id="props-lw">
+          <option value="0.75">0,75</option>
+          <option value="1">1,0</option>
+          <option value="1.5">1,5</option>
+          <option value="2">2,0</option>
+          <option value="3">3,0</option>
+        </select>
+        <label>Stil:</label>
+        <select id="props-style">
+          <option value="auto">Automatisch</option>
+          <option value="line">Linie</option>
+          <option value="step">Treppe</option>
+          <option value="points">Punkte</option>
+          <option value="linepoints">Linie + Punkte</option>
+        </select>
+        <label>Y-Achse:</label>
+        <select id="props-yaxis">
+          <option value="left">Links</option>
+          <option value="right">Rechts</option>
+        </select>
+        <label>Y-Skalierung:</label>
+        <select id="props-yscale">
+          <option value="global">global (Y-Achse)</option>
+          <option value="own">eigener Bereich</option>
+        </select>
+        <label>Y Min (eigen):</label><input id="props-ymin" type="number" step="any">
+        <label>Y Max (eigen):</label><input id="props-ymax" type="number" step="any">
+      </div>
+      <hr class="thin">
+      <div id="props-stats" class="muted" style="font-size:11px;"></div>
+    </div>
+    <div class="foot">
+      <button id="props-ok">OK</button>
+      <button id="props-cancel">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hilfe-Dialog -->
+<div class="dialog-backdrop" id="help-backdrop">
+  <div class="dialog" style="min-width:480px;">
+    <div class="head">
+      <span>Hilfe</span>
+      <span class="x" id="help-close">✕</span>
+    </div>
+    <div class="body" style="line-height:1.5;">
+      <b>Maus im Diagramm</b><br>
+      • Mausrad: Zoom in/aus der Zeitachse<br>
+      • Strg+Mausrad: Zoom der Y-Achse<br>
+      • Linke Maustaste ziehen: Bereich aufziehen und hineinzoomen<br>
+      • Mittlere Maustaste / Umschalt + ziehen: Verschieben<br>
+      • Doppelklick: Zoom zurücksetzen<br>
+      <br>
+      <b>Kanäle</b><br>
+      • Klick auf Häkchen: ein-/ausblenden<br>
+      • Klick auf Farbfeld oder Doppelklick auf Eintrag: Eigenschaften<br>
+      <br>
+      <b>Export</b><br>
+      • PNG: speichert das aktuelle Diagramm als Bild, mit Legende (Farbe → Kanal)<br>
+      • CSV: speichert alle sichtbaren Kanäle für den aktuellen Zeitbereich<br>
+    </div>
+    <div class="foot">
+      <button id="help-ok">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+ * Trendviewer
+ * Eingelesen wird das XML-Format mit Wurzel <TREND>, einem <Header> mit
+ * CentralNumber/CentralName/TimeStamp und einem <Content> mit beliebig
+ * vielen <TrendObject Address=...><PlainAddress>...</PlainAddress>
+ * <Entry Index=.. State=.. TimeStamp=.. Value=../></TrendObject>.
+ * ====================================================================== */
+
+(function () {
+  'use strict';
+
+  // ---- Hilfsfunktionen ----------------------------------------------------
+
+  const PALETTE = [
+    '#1f77b4', '#d62728', '#2ca02c', '#ff7f0e', '#9467bd',
+    '#17becf', '#8c564b', '#e377c2', '#bcbd22', '#7f7f7f',
+    '#aec7e8', '#ff9896', '#98df8a', '#ffbb78', '#c5b0d5',
+    '#9edae5', '#c49c94', '#f7b6d2', '#dbdb8d', '#c7c7c7'
+  ];
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function fmtDateTime(d) {
+    if (!(d instanceof Date) || isNaN(d)) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function fmtDateTimeLocal(d) {
+    if (!(d instanceof Date) || isNaN(d)) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function fmtNumber(v, digits) {
+    if (v === null || v === undefined || !isFinite(v)) return '—';
+    if (digits === undefined) {
+      const abs = Math.abs(v);
+      if (abs >= 1000) digits = 1;
+      else if (abs >= 100) digits = 2;
+      else if (abs >= 1) digits = 3;
+      else digits = 4;
+    }
+    return v.toFixed(digits).replace('.', ',');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function lastSegment(path) {
+    if (!path) return '';
+    const parts = path.split('/');
+    while (parts.length && parts[parts.length - 1] === '') parts.pop();
+    return parts.length ? parts[parts.length - 1] : path;
+  }
+
+  // "Nette" Tick-Schritte für Achsen
+  function niceStep(range, targetTicks) {
+    if (!isFinite(range) || range <= 0) return 1;
+    const rough = range / Math.max(1, targetTicks);
+    const exp = Math.floor(Math.log10(rough));
+    const base = Math.pow(10, exp);
+    const norm = rough / base;
+    let step;
+    if (norm < 1.5) step = 1;
+    else if (norm < 3) step = 2;
+    else if (norm < 7) step = 5;
+    else step = 10;
+    return step * base;
+  }
+
+  // ---- Anwendungszustand --------------------------------------------------
+
+  const state = {
+    files: [],          // [{name, header, channels:[id]}]
+    channels: {},       // id -> channel
+    channelOrder: [],   // Liste IDs in Anzeigereihenfolge
+    nextId: 1,
+    nextColor: 0,
+    xRange: null,       // [t0, t1] aktuell sichtbar; null = autom.
+    xAuto: true,
+    yMode: 'auto',      // 'auto' | 'manual' | 'normalized'
+    yMin: null,
+    yMax: null,
+    style: 'auto',
+    lineWidth: 1.5,
+    grid: true,
+    crosshair: true,
+    legend: true,
+    antialias: true,
+    zoomStack: [],      // alte xRanges für „zurück"
+    filter: '',
+    editingChannel: null
+  };
+
+  // ---- XML-Einlesen -------------------------------------------------------
+
+  function parseTrendXml(text, filename) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(text, 'application/xml');
+    const err = doc.querySelector('parsererror');
+    if (err) throw new Error('XML konnte nicht gelesen werden.');
+
+    const root = doc.documentElement;
+    if (!root || root.nodeName !== 'TREND') {
+      throw new Error('Wurzelelement <TREND> nicht gefunden.');
+    }
+
+    const header = {
+      centralNumber: textOf(doc, 'Header > CentralNumber'),
+      centralName: textOf(doc, 'Header > CentralName'),
+      timeStamp: textOf(doc, 'Header > TimeStamp')
+    };
+
+    const trendObjs = doc.querySelectorAll('Content > TrendObject');
+    const channels = [];
+    trendObjs.forEach(function (to) {
+      const address = to.getAttribute('Address') || '';
+      const plain = (to.querySelector('PlainAddress') || {}).textContent || address;
+      const entries = to.querySelectorAll('Entry');
+      const data = [];
+      let allBinary = true;
+      let minV = Infinity, maxV = -Infinity, sum = 0, count = 0;
+      entries.forEach(function (e) {
+        const stateAttr = e.getAttribute('State');
+        const valStr = e.getAttribute('Value');
+        const tsStr = e.getAttribute('TimeStamp');
+        const v = parseFloat(valStr);
+        const t = new Date(tsStr);
+        if (!isFinite(v) || isNaN(t.getTime())) return;
+        if (stateAttr && stateAttr !== 'valid') return;
+        data.push({ t: t.getTime(), v: v });
+        if (v < minV) minV = v;
+        if (v > maxV) maxV = v;
+        sum += v; count++;
+        if (v !== 0 && v !== 1) allBinary = false;
+      });
+      // Nach Zeit sortieren (manche Exporte sind unsortiert)
+      data.sort(function (a, b) { return a.t - b.t; });
+      channels.push({
+        address: address,
+        plainAddress: plain,
+        name: lastSegment(plain) || address,
+        data: data,
+        isBinary: allBinary && data.length > 0,
+        stats: {
+          min: count ? minV : null,
+          max: count ? maxV : null,
+          avg: count ? sum / count : null,
+          count: count,
+          first: data.length ? data[0].t : null,
+          last: data.length ? data[data.length - 1].t : null
+        }
+      });
+    });
+    return { name: filename, header: header, channels: channels };
+  }
+
+  function textOf(doc, selector) {
+    const el = doc.querySelector(selector);
+    return el ? el.textContent : '';
+  }
+
+  // ---- Datei hinzufügen ---------------------------------------------------
+
+  function addFile(parsed) {
+    const fileEntry = { name: parsed.name, header: parsed.header, channelIds: [] };
+    state.files.push(fileEntry);
+    parsed.channels.forEach(function (ch, idx) {
+      const id = 'c' + (state.nextId++);
+      ch.id = id;
+      ch.fileName = parsed.name;
+      ch.visible = false;
+      ch.color = PALETTE[state.nextColor++ % PALETTE.length];
+      ch.lineWidth = null;     // null = global
+      ch.style = null;         // null = global
+      ch.yAxis = 'left';
+      ch.yScale = 'global';    // 'global' | 'own'
+      ch.yMin = null;
+      ch.yMax = null;
+      state.channels[id] = ch;
+      state.channelOrder.push(id);
+      fileEntry.channelIds.push(id);
+    });
+    // erste 1-2 Kanäle der ersten Datei standardmäßig zeigen
+    if (state.files.length === 1) {
+      parsed.channels.slice(0, Math.min(2, parsed.channels.length)).forEach(function (ch) {
+        ch.visible = true;
+      });
+    }
+    refreshChannelList();
+    autoXRange();
+    setStatus('Datei geladen: ' + parsed.name + ' (' + parsed.channels.length + ' Kanäle, ' +
+      parsed.channels.reduce(function (a, c) { return a + c.data.length; }, 0) + ' Einträge)');
+    render();
+  }
+
+  function removeFile(idx) {
+    const f = state.files[idx];
+    if (!f) return;
+    f.channelIds.forEach(function (id) {
+      delete state.channels[id];
+      const i = state.channelOrder.indexOf(id);
+      if (i >= 0) state.channelOrder.splice(i, 1);
+    });
+    state.files.splice(idx, 1);
+    refreshChannelList();
+    if (state.files.length === 0) state.xRange = null;
+    else autoXRange();
+    render();
+  }
+
+  function clearAll() {
+    state.files = [];
+    state.channels = {};
+    state.channelOrder = [];
+    state.xRange = null;
+    state.zoomStack = [];
+    refreshChannelList();
+    render();
+    setStatus('Bereit.');
+  }
+
+  function autoXRange() {
+    let t0 = Infinity, t1 = -Infinity;
+    state.channelOrder.forEach(function (id) {
+      const ch = state.channels[id];
+      if (ch.data.length === 0) return;
+      if (ch.data[0].t < t0) t0 = ch.data[0].t;
+      if (ch.data[ch.data.length - 1].t > t1) t1 = ch.data[ch.data.length - 1].t;
+    });
+    if (isFinite(t0) && isFinite(t1) && t1 > t0) {
+      state.xRange = [t0, t1];
+      state.xAuto = true;
+      syncXInputs();
+    }
+  }
+
+  function syncXInputs() {
+    if (!state.xRange) return;
+    document.getElementById('x-from').value = fmtDateTimeLocal(new Date(state.xRange[0]));
+    document.getElementById('x-to').value = fmtDateTimeLocal(new Date(state.xRange[1]));
+  }
+
+  // ---- UI: Kanalliste -----------------------------------------------------
+
+  function refreshChannelList() {
+    const body = document.getElementById('channels-body');
+    if (state.files.length === 0) {
+      body.innerHTML = '<div style="padding:10px; color:#888;">Keine Datei geladen.</div>';
+      updateStatusbarCounts();
+      return;
+    }
+    const filter = state.filter.toLowerCase();
+    const html = state.files.map(function (f, fi) {
+      const items = f.channelIds.map(function (id) {
+        const ch = state.channels[id];
+        if (filter && ch.plainAddress.toLowerCase().indexOf(filter) === -1 &&
+          ch.name.toLowerCase().indexOf(filter) === -1) return '';
+        const last = ch.data.length ? new Date(ch.data[ch.data.length - 1].t) : null;
+        return '<div class="ch-item" data-id="' + id + '">' +
+          '<input type="checkbox" ' + (ch.visible ? 'checked' : '') + ' data-cb="' + id + '">' +
+          '<span class="swatch" style="background:' + ch.color + '" data-sw="' + id + '" title="Eigenschaften"></span>' +
+          '<span class="name" title="' + escapeHtml(ch.plainAddress) + '">' +
+          escapeHtml(ch.name) +
+          '<small>' + ch.data.length + ' Werte</small>' +
+          '</span>' +
+          '</div>';
+      }).join('');
+      return '<div class="file-group">' +
+        '<div class="file-title"><span title="' + escapeHtml(f.header.centralName || '') + '">' +
+        escapeHtml(f.name) + '</span><span class="x" data-remove-file="' + fi + '" title="Datei entfernen">✕</span></div>' +
+        items +
+        '</div>';
+    }).join('');
+    body.innerHTML = html;
+
+    body.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        const id = cb.getAttribute('data-cb');
+        state.channels[id].visible = cb.checked;
+        // bei manuell-Y nicht ändern; bei auto neu zeichnen
+        updateStatusbarCounts();
+        renderLegend();
+        render();
+      });
+    });
+    body.querySelectorAll('.swatch').forEach(function (sw) {
+      sw.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openProps(sw.getAttribute('data-sw'));
+      });
+    });
+    body.querySelectorAll('.ch-item').forEach(function (item) {
+      item.addEventListener('dblclick', function () {
+        openProps(item.getAttribute('data-id'));
+      });
+    });
+    body.querySelectorAll('[data-remove-file]').forEach(function (x) {
+      x.addEventListener('click', function () {
+        const idx = parseInt(x.getAttribute('data-remove-file'), 10);
+        removeFile(idx);
+      });
+    });
+
+    updateStatusbarCounts();
+  }
+
+  function updateStatusbarCounts() {
+    const visible = state.channelOrder.filter(function (id) {
+      return state.channels[id].visible;
+    }).length;
+    document.getElementById('status-files').textContent =
+      state.files.length + ' Datei' + (state.files.length === 1 ? '' : 'en') +
+      ' · ' + state.channelOrder.length + ' Kanäle · ' + visible + ' sichtbar';
+  }
+
+  // ---- Eigenschaftsdialog -------------------------------------------------
+
+  function openProps(id) {
+    const ch = state.channels[id];
+    if (!ch) return;
+    state.editingChannel = id;
+    document.getElementById('props-title').textContent = 'Eigenschaften: ' + ch.name;
+    document.getElementById('props-name').value = ch.name;
+    document.getElementById('props-color').value = ch.color;
+    document.getElementById('props-lw').value = ch.lineWidth === null ? '1.5' : String(ch.lineWidth);
+    document.getElementById('props-style').value = ch.style || 'auto';
+    document.getElementById('props-yaxis').value = ch.yAxis;
+    document.getElementById('props-yscale').value = ch.yScale;
+    document.getElementById('props-ymin').value = ch.yMin === null ? '' : ch.yMin;
+    document.getElementById('props-ymax').value = ch.yMax === null ? '' : ch.yMax;
+    const s = ch.stats;
+    document.getElementById('props-stats').innerHTML =
+      'Adresse: <span class="mono">' + escapeHtml(ch.address) + '</span><br>' +
+      'Pfad: ' + escapeHtml(ch.plainAddress) + '<br>' +
+      'Werte: ' + s.count + ' &nbsp; Min: ' + fmtNumber(s.min) +
+      ' &nbsp; Max: ' + fmtNumber(s.max) + ' &nbsp; Mittel: ' + fmtNumber(s.avg) + '<br>' +
+      'Erste: ' + (s.first ? fmtDateTime(new Date(s.first)) : '—') +
+      ' &nbsp; Letzte: ' + (s.last ? fmtDateTime(new Date(s.last)) : '—');
+    document.getElementById('props-backdrop').classList.add('show');
+  }
+
+  function closeProps() {
+    document.getElementById('props-backdrop').classList.remove('show');
+    state.editingChannel = null;
+  }
+
+  function applyProps() {
+    const id = state.editingChannel;
+    if (!id) return;
+    const ch = state.channels[id];
+    ch.name = document.getElementById('props-name').value || ch.name;
+    ch.color = document.getElementById('props-color').value;
+    const lw = document.getElementById('props-lw').value;
+    ch.lineWidth = lw ? parseFloat(lw) : null;
+    const st = document.getElementById('props-style').value;
+    ch.style = st === 'auto' ? null : st;
+    ch.yAxis = document.getElementById('props-yaxis').value;
+    ch.yScale = document.getElementById('props-yscale').value;
+    const yminV = document.getElementById('props-ymin').value;
+    const ymaxV = document.getElementById('props-ymax').value;
+    ch.yMin = yminV === '' ? null : parseFloat(yminV);
+    ch.yMax = ymaxV === '' ? null : parseFloat(ymaxV);
+    closeProps();
+    refreshChannelList();
+    renderLegend();
+    render();
+  }
+
+  // ---- Zeitbereich-Presets ------------------------------------------------
+
+  function applyTimePreset(preset) {
+    if (state.channelOrder.length === 0) return;
+    let tEnd = -Infinity;
+    state.channelOrder.forEach(function (id) {
+      const ch = state.channels[id];
+      if (ch.data.length === 0) return;
+      const t = ch.data[ch.data.length - 1].t;
+      if (t > tEnd) tEnd = t;
+    });
+    if (!isFinite(tEnd)) return;
+    const MS = { 'h': 3600000, 'd': 86400000 };
+    if (preset === 'all') {
+      autoXRange();
+    } else {
+      const m = preset.match(/^(\\d+)([hd])$/);
+      if (!m) return;
+      const span = parseInt(m[1], 10) * MS[m[2]];
+      pushZoom();
+      state.xRange = [tEnd - span, tEnd];
+      state.xAuto = false;
+      syncXInputs();
+    }
+    render();
+  }
+
+  function pushZoom() {
+    if (state.xRange) state.zoomStack.push([state.xRange[0], state.xRange[1]]);
+    if (state.zoomStack.length > 50) state.zoomStack.shift();
+  }
+  function popZoom() {
+    if (state.zoomStack.length === 0) {
+      autoXRange();
+    } else {
+      state.xRange = state.zoomStack.pop();
+      state.xAuto = false;
+      syncXInputs();
+    }
+    render();
+  }
+
+  // ---- Chart-Rendering ----------------------------------------------------
+
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  let plotArea = { x: 0, y: 0, w: 0, h: 0 };
+  let yRanges = { left: null, right: null }; // global
+  let perChannelYRange = {}; // bei normalized
+
+  function setStatus(msg) {
+    document.getElementById('status-info').textContent = msg;
+  }
+
+  function setupCanvas() {
+    const area = document.getElementById('chart-area');
+    const dpr = window.devicePixelRatio || 1;
+    const w = area.clientWidth;
+    const h = area.clientHeight;
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function computeYRanges() {
+    yRanges = { left: null, right: null };
+    perChannelYRange = {};
+    const visibles = state.channelOrder.map(function (id) { return state.channels[id]; })
+      .filter(function (c) { return c.visible && c.data.length > 0; });
+
+    if (state.yMode === 'manual') {
+      const mn = state.yMin, mx = state.yMax;
+      if (isFinite(mn) && isFinite(mx) && mx > mn) {
+        yRanges.left = [mn, mx];
+        yRanges.right = [mn, mx];
+        return;
+      }
+    }
+    if (state.yMode === 'normalized') {
+      // pro Kanal eigene Skala 0..1
+      visibles.forEach(function (ch) {
+        const r = visibleRangeY(ch);
+        perChannelYRange[ch.id] = r;
+      });
+      yRanges.left = [0, 1]; // nur Hilfsachse
+      return;
+    }
+    // auto: pro Achsenseite Min/Max bestimmen
+    ['left', 'right'].forEach(function (side) {
+      let mn = Infinity, mx = -Infinity, any = false;
+      visibles.forEach(function (ch) {
+        if (ch.yAxis !== side) return;
+        if (ch.yScale === 'own') {
+          // wird separat skaliert, nicht in Achse einrechnen
+          const r = visibleRangeY(ch);
+          if (r) perChannelYRange[ch.id] = r;
+          return;
+        }
+        const r = visibleRangeY(ch);
+        if (!r) return;
+        if (r[0] < mn) mn = r[0];
+        if (r[1] > mx) mx = r[1];
+        any = true;
+      });
+      if (any) {
+        if (mx === mn) { mn -= 1; mx += 1; }
+        else {
+          const pad = (mx - mn) * 0.05;
+          mn -= pad; mx += pad;
+        }
+        yRanges[side] = [mn, mx];
+      }
+    });
+  }
+
+  function visibleRangeY(ch) {
+    if (!ch.data.length) return null;
+    const xr = state.xRange;
+    let mn = Infinity, mx = -Infinity, any = false;
+    // Wenn eigener Y-Bereich definiert ist: den nehmen
+    if (ch.yScale === 'own' && ch.yMin !== null && ch.yMax !== null) {
+      return [ch.yMin, ch.yMax];
+    }
+    for (let i = 0; i < ch.data.length; i++) {
+      const p = ch.data[i];
+      if (xr && (p.t < xr[0] || p.t > xr[1])) continue;
+      if (p.v < mn) mn = p.v;
+      if (p.v > mx) mx = p.v;
+      any = true;
+    }
+    if (!any) {
+      // fallback: gesamter Bereich
+      mn = ch.stats.min; mx = ch.stats.max;
+      if (mn === null || mx === null) return null;
+    }
+    if (mn === mx) { mn -= 0.5; mx += 0.5; }
+    return [mn, mx];
+  }
+
+  function effectiveStyle(ch) {
+    const s = ch.style || state.style;
+    if (s === 'auto') return ch.isBinary ? 'step' : 'line';
+    return s;
+  }
+
+  function effectiveLineWidth(ch) {
+    return ch.lineWidth !== null ? ch.lineWidth : state.lineWidth;
+  }
+
+  // Bestimmt links/rechts ob Y-Achse benötigt
+  function axisNeeded(side) {
+    if (state.yMode === 'normalized') return false;
+    const visibles = state.channelOrder.map(function (id) { return state.channels[id]; })
+      .filter(function (c) { return c.visible && c.yAxis === side && c.yScale !== 'own'; });
+    return visibles.length > 0 && yRanges[side] !== null;
+  }
+
+  function computePlotArea() {
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    const top = 14;
+    const bottom = 32;
+    const left = axisNeeded('left') ? 60 : 16;
+    const right = axisNeeded('right') ? 60 : 16;
+    plotArea = { x: left, y: top, w: Math.max(10, W - left - right), h: Math.max(10, H - top - bottom) };
+  }
+
+  function xToPx(t) {
+    if (!state.xRange) return plotArea.x;
+    const [t0, t1] = state.xRange;
+    return plotArea.x + (t - t0) / (t1 - t0) * plotArea.w;
+  }
+  function pxToX(px) {
+    if (!state.xRange) return 0;
+    const [t0, t1] = state.xRange;
+    return t0 + (px - plotArea.x) / plotArea.w * (t1 - t0);
+  }
+  function yToPx(v, range) {
+    if (!range) return plotArea.y + plotArea.h;
+    const [v0, v1] = range;
+    return plotArea.y + plotArea.h - (v - v0) / (v1 - v0) * plotArea.h;
+  }
+
+  function pickTimeStep(rangeMs, targetTicks) {
+    const sec = 1000, min = 60 * sec, hr = 60 * min, day = 24 * hr;
+    const steps = [
+      sec, 2 * sec, 5 * sec, 10 * sec, 15 * sec, 30 * sec,
+      min, 2 * min, 5 * min, 10 * min, 15 * min, 30 * min,
+      hr, 2 * hr, 3 * hr, 6 * hr, 12 * hr,
+      day, 2 * day, 7 * day, 14 * day, 30 * day, 90 * day, 180 * day, 365 * day
+    ];
+    const target = rangeMs / targetTicks;
+    for (let i = 0; i < steps.length; i++) {
+      if (steps[i] >= target) return steps[i];
+    }
+    return steps[steps.length - 1];
+  }
+
+  function fmtTick(t, step) {
+    const d = new Date(t);
+    const day = 86400000;
+    if (step >= day) {
+      return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear();
+    }
+    if (step >= 3600000) {
+      return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    if (step >= 60000) {
+      return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function drawAxes() {
+    ctx.save();
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(plotArea.x, plotArea.y, plotArea.w, plotArea.h);
+
+    // Rahmen
+    ctx.strokeStyle = '#666';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(plotArea.x + 0.5, plotArea.y + 0.5, plotArea.w, plotArea.h);
+
+    if (!state.xRange) { ctx.restore(); return; }
+
+    // X-Achsen-Ticks
+    const [t0, t1] = state.xRange;
+    const range = t1 - t0;
+    const targetTicks = Math.max(4, Math.floor(plotArea.w / 100));
+    const step = pickTimeStep(range, targetTicks);
+    // Ticks an "schöne" Zeitstellen ausrichten
+    const localOffset = (new Date(t0)).getTimezoneOffset() * 60000;
+    const firstTick = Math.ceil((t0 - localOffset) / step) * step + localOffset;
+
+    ctx.fillStyle = '#333';
+    ctx.font = '10px "Segoe UI", Tahoma, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+
+    for (let t = firstTick; t <= t1; t += step) {
+      const px = xToPx(t);
+      if (state.grid) {
+        ctx.strokeStyle = '#e8e8e8';
+        ctx.beginPath();
+        ctx.moveTo(Math.round(px) + 0.5, plotArea.y);
+        ctx.lineTo(Math.round(px) + 0.5, plotArea.y + plotArea.h);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = '#666';
+      ctx.beginPath();
+      ctx.moveTo(Math.round(px) + 0.5, plotArea.y + plotArea.h);
+      ctx.lineTo(Math.round(px) + 0.5, plotArea.y + plotArea.h + 4);
+      ctx.stroke();
+      ctx.fillText(fmtTick(t, step), px, plotArea.y + plotArea.h + 6);
+    }
+
+    // Y-Achsen
+    ['left', 'right'].forEach(function (side) {
+      if (!axisNeeded(side)) return;
+      const range = yRanges[side];
+      const [v0, v1] = range;
+      const targetY = Math.max(4, Math.floor(plotArea.h / 40));
+      const stepY = niceStep(v1 - v0, targetY);
+      const firstY = Math.ceil(v0 / stepY) * stepY;
+
+      ctx.fillStyle = '#333';
+      ctx.font = '10px "Segoe UI", Tahoma, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = side === 'left' ? 'right' : 'left';
+      const labelX = side === 'left' ? plotArea.x - 5 : plotArea.x + plotArea.w + 5;
+      const tickX = side === 'left' ? plotArea.x : plotArea.x + plotArea.w;
+
+      for (let v = firstY; v <= v1 + stepY * 1e-9; v += stepY) {
+        const py = yToPx(v, range);
+        if (state.grid) {
+          ctx.strokeStyle = '#e8e8e8';
+          ctx.beginPath();
+          ctx.moveTo(plotArea.x, Math.round(py) + 0.5);
+          ctx.lineTo(plotArea.x + plotArea.w, Math.round(py) + 0.5);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#666';
+        ctx.beginPath();
+        ctx.moveTo(tickX, Math.round(py) + 0.5);
+        ctx.lineTo(tickX + (side === 'left' ? -4 : 4), Math.round(py) + 0.5);
+        ctx.stroke();
+        ctx.fillText(fmtNumber(v, stepY < 1 ? 2 : (stepY < 10 ? 1 : 0)), labelX, py);
+      }
+    });
+
+    ctx.restore();
+  }
+
+  function getChannelYRange(ch) {
+    if (state.yMode === 'normalized') return perChannelYRange[ch.id];
+    if (ch.yScale === 'own') return perChannelYRange[ch.id] || visibleRangeY(ch);
+    return yRanges[ch.yAxis];
+  }
+
+  function drawSeries(ch) {
+    if (!ch.data.length) return;
+    const range = getChannelYRange(ch);
+    if (!range) return;
+
+    const xr = state.xRange;
+    const data = ch.data;
+    // Binärsuche: erste sichtbare Punkte finden
+    let i0 = 0, i1 = data.length - 1;
+    if (xr) {
+      i0 = lowerBound(data, xr[0]);
+      i1 = upperBound(data, xr[1]);
+      // einen Punkt vor/zurück für saubere Linien
+      if (i0 > 0) i0--;
+      if (i1 < data.length - 1) i1++;
+    }
+
+    const style = effectiveStyle(ch);
+    const lw = effectiveLineWidth(ch);
+
+    ctx.save();
+    // Plot-Bereich beschneiden
+    ctx.beginPath();
+    ctx.rect(plotArea.x, plotArea.y, plotArea.w, plotArea.h);
+    ctx.clip();
+
+    ctx.strokeStyle = ch.color;
+    ctx.fillStyle = ch.color;
+    ctx.lineWidth = lw;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // Schritt-/Linienzeichnung in einem Pfad
+    if (style !== 'points') {
+      ctx.beginPath();
+      let started = false;
+      let prevX = 0, prevY = 0;
+      for (let i = i0; i <= i1; i++) {
+        const p = data[i];
+        const px = xToPx(p.t);
+        const py = yToPx(p.v, range);
+        if (!started) {
+          ctx.moveTo(px, py);
+          started = true;
+        } else {
+          if (style === 'step') {
+            ctx.lineTo(px, prevY);
+            ctx.lineTo(px, py);
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+        prevX = px; prevY = py;
+      }
+      ctx.stroke();
+    }
+    if (style === 'points' || style === 'linepoints') {
+      const r = Math.max(1.5, lw * 0.8 + 0.5);
+      for (let i = i0; i <= i1; i++) {
+        const p = data[i];
+        const px = xToPx(p.t);
+        const py = yToPx(p.v, range);
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function lowerBound(arr, t) {
+    let lo = 0, hi = arr.length;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (arr[m].t < t) lo = m + 1; else hi = m;
+    }
+    return lo;
+  }
+  function upperBound(arr, t) {
+    let lo = 0, hi = arr.length;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (arr[m].t <= t) lo = m + 1; else hi = m;
+    }
+    return Math.max(0, lo - 1);
+  }
+
+  function render() {
+    setupCanvas();
+    ctx.imageSmoothingEnabled = state.antialias;
+    ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+
+    document.getElementById('empty-hint').style.display =
+      (state.channelOrder.length === 0) ? '' : 'none';
+
+    if (state.channelOrder.length === 0 || !state.xRange) return;
+
+    computeYRanges();
+    computePlotArea();
+    drawAxes();
+
+    // Sichtbare Kanäle zeichnen
+    state.channelOrder.forEach(function (id) {
+      const ch = state.channels[id];
+      if (ch.visible) drawSeries(ch);
+    });
+
+    // Zoom-Auswahlrechteck
+    if (drag.active && drag.mode === 'zoom') {
+      ctx.save();
+      ctx.fillStyle = 'rgba(80, 130, 200, 0.18)';
+      ctx.strokeStyle = '#3060a0';
+      ctx.lineWidth = 1;
+      const x0 = Math.min(drag.x0, drag.x1);
+      const x1 = Math.max(drag.x0, drag.x1);
+      ctx.fillRect(x0, plotArea.y, x1 - x0, plotArea.h);
+      ctx.strokeRect(x0 + 0.5, plotArea.y + 0.5, x1 - x0, plotArea.h);
+      ctx.restore();
+    }
+
+    // Fadenkreuz
+    if (state.crosshair && mouse.inside && state.xRange) {
+      ctx.save();
+      ctx.strokeStyle = '#888';
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.round(mouse.x) + 0.5, plotArea.y);
+      ctx.lineTo(Math.round(mouse.x) + 0.5, plotArea.y + plotArea.h);
+      ctx.moveTo(plotArea.x, Math.round(mouse.y) + 0.5);
+      ctx.lineTo(plotArea.x + plotArea.w, Math.round(mouse.y) + 0.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    renderLegend();
+    updateCursorBox();
+  }
+
+  function renderLegend() {
+    const panel = document.getElementById('legend-panel');
+    if (!state.legend) { panel.style.display = 'none'; return; }
+    panel.style.display = '';
+    const visibles = state.channelOrder.map(function (id) { return state.channels[id]; })
+      .filter(function (c) { return c.visible; });
+    if (visibles.length === 0) {
+      panel.innerHTML = '<span class="muted">keine Kanäle sichtbar</span>';
+      return;
+    }
+    const cursorT = (mouse.inside && state.xRange) ? pxToX(mouse.x) : null;
+    panel.innerHTML = visibles.map(function (ch) {
+      let val = '';
+      if (cursorT !== null) {
+        const p = sampleAt(ch, cursorT);
+        val = p === null ? '—' : fmtNumber(p);
+      } else {
+        const s = ch.stats;
+        val = s.count ? fmtNumber(ch.data[ch.data.length - 1].v) : '—';
+      }
+      return '<span class="legend-item">' +
+        '<span class="swatch" style="background:' + ch.color + '"></span>' +
+        escapeHtml(ch.name) +
+        ' <span class="val">' + val + '</span>' +
+        '</span>';
+    }).join('');
+  }
+
+  function sampleAt(ch, t) {
+    if (!ch.data.length) return null;
+    const arr = ch.data;
+    if (t < arr[0].t || t > arr[arr.length - 1].t) return null;
+    let lo = 0, hi = arr.length - 1;
+    while (lo < hi) {
+      const m = (lo + hi) >> 1;
+      if (arr[m].t < t) lo = m + 1; else hi = m;
+    }
+    // arr[lo].t >= t; nimm den nächstgelegenen Punkt
+    const a = arr[Math.max(0, lo - 1)];
+    const b = arr[lo];
+    const style = effectiveStyle(ch);
+    if (style === 'step') return a.v;
+    if (a.t === b.t) return a.v;
+    // lineare Interpolation
+    const f = (t - a.t) / (b.t - a.t);
+    return a.v + (b.v - a.v) * f;
+  }
+
+  function updateCursorBox() {
+    const box = document.getElementById('cursor-box');
+    const status = document.getElementById('status-cursor');
+    if (!mouse.inside || !state.xRange) {
+      box.style.display = 'none';
+      status.textContent = 'Cursor: —';
+      return;
+    }
+    const t = pxToX(mouse.x);
+    status.textContent = 'Cursor: ' + fmtDateTime(new Date(t));
+
+    const visibles = state.channelOrder.map(function (id) { return state.channels[id]; })
+      .filter(function (c) { return c.visible; });
+    if (visibles.length === 0 || !state.crosshair) {
+      box.style.display = 'none';
+      return;
+    }
+    let html = '<div style="font-weight:600; margin-bottom:2px;">' +
+      escapeHtml(fmtDateTime(new Date(t))) + '</div>';
+    visibles.forEach(function (ch) {
+      const p = sampleAt(ch, t);
+      html += '<div style="display:flex; align-items:center; gap:4px;">' +
+        '<span style="display:inline-block; width:10px; height:10px; background:' + ch.color + '; border:1px solid #555;"></span>' +
+        '<span style="flex:1;">' + escapeHtml(ch.name) + '</span>' +
+        '<span class="mono" style="margin-left:8px;">' + (p === null ? '—' : fmtNumber(p)) + '</span>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+    box.style.display = '';
+    // Position: rechts vom Cursor, sonst links
+    const area = document.getElementById('chart-area');
+    const aw = area.clientWidth, ah = area.clientHeight;
+    box.style.left = '0px'; box.style.top = '0px';
+    const bw = box.offsetWidth, bh = box.offsetHeight;
+    let bx = mouse.x + 12;
+    let by = mouse.y + 12;
+    if (bx + bw > aw - 4) bx = mouse.x - 12 - bw;
+    if (by + bh > ah - 4) by = mouse.y - 12 - bh;
+    if (bx < 4) bx = 4;
+    if (by < 4) by = 4;
+    box.style.left = bx + 'px';
+    box.style.top = by + 'px';
+  }
+
+  // ---- Maus-Interaktion ---------------------------------------------------
+
+  const mouse = { x: 0, y: 0, inside: false };
+  const drag = { active: false, mode: null, x0: 0, y0: 0, x1: 0, y1: 0, range0: null };
+
+  function chartXY(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener('mousemove', function (e) {
+    const p = chartXY(e);
+    mouse.x = p.x; mouse.y = p.y;
+    mouse.inside = p.x >= plotArea.x && p.x <= plotArea.x + plotArea.w &&
+      p.y >= plotArea.y && p.y <= plotArea.y + plotArea.h;
+    if (drag.active) {
+      if (drag.mode === 'zoom') {
+        drag.x1 = Math.max(plotArea.x, Math.min(plotArea.x + plotArea.w, p.x));
+        render();
+      } else if (drag.mode === 'pan' && state.xRange && drag.range0) {
+        const dx = p.x - drag.x0;
+        const span = drag.range0[1] - drag.range0[0];
+        const shift = -dx / plotArea.w * span;
+        state.xRange = [drag.range0[0] + shift, drag.range0[1] + shift];
+        state.xAuto = false;
+        syncXInputs();
+        render();
+      }
+    } else {
+      render();
+    }
+  });
+
+  canvas.addEventListener('mouseleave', function () {
+    mouse.inside = false;
+    render();
+  });
+
+  canvas.addEventListener('mousedown', function (e) {
+    const p = chartXY(e);
+    if (p.x < plotArea.x || p.x > plotArea.x + plotArea.w) return;
+    if (e.button === 1 || e.shiftKey) {
+      drag.active = true;
+      drag.mode = 'pan';
+      drag.x0 = p.x;
+      drag.range0 = state.xRange ? [state.xRange[0], state.xRange[1]] : null;
+      canvas.style.cursor = 'grab';
+      e.preventDefault();
+    } else if (e.button === 0) {
+      drag.active = true;
+      drag.mode = 'zoom';
+      drag.x0 = p.x; drag.x1 = p.x;
+      canvas.style.cursor = 'ew-resize';
+      e.preventDefault();
+    }
+  });
+
+  window.addEventListener('mouseup', function (e) {
+    if (!drag.active) return;
+    const p = chartXY(e);
+    if (drag.mode === 'zoom') {
+      const x0 = Math.min(drag.x0, drag.x1);
+      const x1 = Math.max(drag.x0, drag.x1);
+      if (x1 - x0 > 4 && state.xRange) {
+        pushZoom();
+        state.xRange = [pxToX(x0), pxToX(x1)];
+        state.xAuto = false;
+        syncXInputs();
+      }
+    }
+    drag.active = false;
+    drag.mode = null;
+    canvas.style.cursor = 'crosshair';
+    render();
+  });
+
+  canvas.addEventListener('dblclick', function () {
+    autoXRange();
+    render();
+  });
+
+  canvas.addEventListener('wheel', function (e) {
+    if (!state.xRange) return;
+    e.preventDefault();
+    const factor = e.deltaY > 0 ? 1.25 : 0.8;
+    const p = chartXY(e);
+    if (e.ctrlKey) {
+      // Y zoom
+      if (state.yMode !== 'manual' && state.yMode !== 'auto') return;
+      const range = yRanges.left || yRanges.right;
+      if (!range) return;
+      const cursorY = (plotArea.y + plotArea.h - p.y) / plotArea.h * (range[1] - range[0]) + range[0];
+      const newSpan = (range[1] - range[0]) * factor;
+      const newMin = cursorY - (cursorY - range[0]) * factor;
+      const newMax = newMin + newSpan;
+      state.yMode = 'manual';
+      state.yMin = newMin; state.yMax = newMax;
+      syncYInputs();
+      render();
+    } else {
+      const span = state.xRange[1] - state.xRange[0];
+      const newSpan = span * factor;
+      // Zoom-Zentrum am Cursor
+      const cursorT = pxToX(p.x);
+      pushZoom();
+      state.xRange = [
+        cursorT - (cursorT - state.xRange[0]) * factor,
+        cursorT + (state.xRange[1] - cursorT) * factor
+      ];
+      state.xAuto = false;
+      syncXInputs();
+      render();
+    }
+  }, { passive: false });
+
+  function syncYInputs() {
+    const r = document.querySelector('input[name="ymode"][value="manual"]');
+    if (r) r.checked = true;
+    document.getElementById('y-min').disabled = false;
+    document.getElementById('y-max').disabled = false;
+    document.getElementById('y-min').value = state.yMin !== null ? state.yMin.toPrecision(6).replace('.', ',') : '';
+    document.getElementById('y-max').value = state.yMax !== null ? state.yMax.toPrecision(6).replace('.', ',') : '';
+  }
+
+  // ---- Steuerelemente verdrahten -----------------------------------------
+
+  document.getElementById('file-input').addEventListener('change', function (e) {
+    const files = Array.from(e.target.files);
+    files.forEach(loadFileObject);
+    e.target.value = '';
+  });
+
+  function loadFileObject(file) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const parsed = parseTrendXml(reader.result, file.name);
+        addFile(parsed);
+      } catch (err) {
+        alert('Fehler beim Laden von "' + file.name + '":\\n' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  document.getElementById('btn-clear').addEventListener('click', clearAll);
+
+  document.querySelectorAll('.toolbar button[data-range]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      applyTimePreset(b.getAttribute('data-range'));
+    });
+  });
+
+  document.getElementById('btn-apply-x').addEventListener('click', function () {
+    const f = document.getElementById('x-from').value;
+    const t = document.getElementById('x-to').value;
+    if (!f || !t) return;
+    const t0 = new Date(f).getTime();
+    const t1 = new Date(t).getTime();
+    if (!isFinite(t0) || !isFinite(t1) || t1 <= t0) {
+      alert('Ungültiger Zeitbereich.');
+      return;
+    }
+    pushZoom();
+    state.xRange = [t0, t1];
+    state.xAuto = false;
+    render();
+  });
+
+  document.getElementById('btn-reset-zoom').addEventListener('click', function () {
+    state.zoomStack = [];
+    autoXRange();
+    render();
+  });
+  document.getElementById('btn-prev-zoom').addEventListener('click', popZoom);
+
+  document.getElementById('btn-export-png').addEventListener('click', exportPng);
+  document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+
+  document.querySelectorAll('input[name="ymode"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      state.yMode = r.value;
+      document.getElementById('y-min').disabled = state.yMode !== 'manual';
+      document.getElementById('y-max').disabled = state.yMode !== 'manual';
+      if (state.yMode === 'manual') {
+        // Aktuelle Werte als Vorbelegung
+        computeYRanges();
+        const r0 = yRanges.left || yRanges.right;
+        if (r0) {
+          if (state.yMin === null) state.yMin = r0[0];
+          if (state.yMax === null) state.yMax = r0[1];
+          syncYInputs();
+        }
+      }
+      render();
+    });
+  });
+  document.getElementById('y-min').addEventListener('change', function (e) {
+    const v = parseFloat(e.target.value.replace(',', '.'));
+    state.yMin = isFinite(v) ? v : null;
+    render();
+  });
+  document.getElementById('y-max').addEventListener('change', function (e) {
+    const v = parseFloat(e.target.value.replace(',', '.'));
+    state.yMax = isFinite(v) ? v : null;
+    render();
+  });
+
+  document.getElementById('opt-style').addEventListener('change', function (e) {
+    state.style = e.target.value;
+    render();
+  });
+  document.getElementById('opt-linewidth').addEventListener('change', function (e) {
+    state.lineWidth = parseFloat(e.target.value);
+    render();
+  });
+  document.getElementById('opt-grid').addEventListener('change', function (e) { state.grid = e.target.checked; render(); });
+  document.getElementById('opt-crosshair').addEventListener('change', function (e) { state.crosshair = e.target.checked; render(); });
+  document.getElementById('opt-legend').addEventListener('change', function (e) { state.legend = e.target.checked; render(); });
+  document.getElementById('opt-antialias').addEventListener('change', function (e) { state.antialias = e.target.checked; render(); });
+
+  document.getElementById('ch-filter').addEventListener('input', function (e) {
+    state.filter = e.target.value;
+    refreshChannelList();
+  });
+
+  document.getElementById('props-close').addEventListener('click', closeProps);
+  document.getElementById('props-cancel').addEventListener('click', closeProps);
+  document.getElementById('props-ok').addEventListener('click', applyProps);
+
+  document.getElementById('menu-help').addEventListener('click', function () {
+    document.getElementById('help-backdrop').classList.add('show');
+  });
+  document.getElementById('help-close').addEventListener('click', function () {
+    document.getElementById('help-backdrop').classList.remove('show');
+  });
+  document.getElementById('help-ok').addEventListener('click', function () {
+    document.getElementById('help-backdrop').classList.remove('show');
+  });
+  document.getElementById('menu-file').addEventListener('click', function () {
+    document.getElementById('file-input').click();
+  });
+  document.getElementById('menu-view').addEventListener('click', function () {
+    const visible = state.channelOrder.filter(function (id) { return state.channels[id].visible; }).length;
+    setStatus(visible + ' Kanäle sichtbar von ' + state.channelOrder.length);
+  });
+  document.getElementById('menu-export').addEventListener('click', exportPng);
+
+  // ---- Drag & Drop --------------------------------------------------------
+
+  const area = document.getElementById('chart-area');
+  const drop = document.getElementById('drop-overlay');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0) {
+        e.preventDefault();
+        drop.classList.add('show');
+      }
+    });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (ev === 'drop') e.preventDefault();
+      if (ev === 'dragleave' && e.relatedTarget && e.relatedTarget !== document.body) return;
+      drop.classList.remove('show');
+    });
+  });
+  document.addEventListener('drop', function (e) {
+    if (!e.dataTransfer || !e.dataTransfer.files) return;
+    Array.from(e.dataTransfer.files).forEach(loadFileObject);
+  });
+
+  // ---- Export -------------------------------------------------------------
+
+  function exportPng() {
+    if (state.channelOrder.length === 0) {
+      alert('Keine Daten zum Exportieren.');
+      return;
+    }
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    const font = '12px "Segoe UI", Tahoma, sans-serif';
+    const small = '10px "Segoe UI", Tahoma, sans-serif';
+
+    // Legende: welche Farbe ist welcher Kanal (sichtbare Kanäle, Reihenfolge wie im Diagramm)
+    const visibles = state.channelOrder.map(function (id) { return state.channels[id]; })
+      .filter(function (c) { return c.visible; });
+    const meas = document.createElement('canvas').getContext('2d');
+    const items = visibles.map(function (ch) {
+      const sub = [ch.yAxis === 'right' ? 'rechte Achse' : '',
+        ch.plainAddress && ch.plainAddress !== ch.name ? ch.plainAddress : ''].filter(Boolean).join(' · ');
+      meas.font = font; const wName = meas.measureText(ch.name).width;
+      meas.font = small; const wSub = sub ? meas.measureText(sub).width : 0;
+      return { ch: ch, sub: sub, w: 34 + Math.max(wName, wSub) };
+    });
+    const PAD = 10, GAP = 22, ROW = items.some(function (it) { return it.sub; }) ? 30 : 18;
+    const maxItemW = W - 2 * PAD;
+    const rows = [];
+    let row = [], rowW = 0;
+    items.forEach(function (it) {
+      it.w = Math.min(it.w, maxItemW);
+      if (row.length && rowW + GAP + it.w > maxItemW) { rows.push(row); row = []; rowW = 0; }
+      rowW += (row.length ? GAP : 0) + it.w;
+      row.push(it);
+    });
+    if (row.length) rows.push(row);
+    const legendH = rows.length ? PAD + 16 + rows.length * ROW + PAD : 0;
+
+    const tmp = document.createElement('canvas');
+    tmp.width = Math.floor(W * dpr);
+    tmp.height = Math.floor((H + legendH) * dpr);
+    const tctx = tmp.getContext('2d');
+    tctx.fillStyle = '#ffffff';
+    tctx.fillRect(0, 0, tmp.width, tmp.height);
+    tctx.drawImage(canvas, 0, 0);
+    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Untertitel mit Zeitbereich
+    tctx.fillStyle = '#333';
+    tctx.font = '11px "Segoe UI", Tahoma, sans-serif';
+    tctx.textAlign = 'right';
+    tctx.textBaseline = 'bottom';
+    const txt = state.xRange ?
+      'Zeitbereich: ' + fmtDateTime(new Date(state.xRange[0])) + ' bis ' + fmtDateTime(new Date(state.xRange[1])) :
+      '';
+    tctx.fillText(txt, W - 6, H - 2);
+
+    if (rows.length) {
+      let y = H;
+      tctx.strokeStyle = '#c8c8c8'; tctx.lineWidth = 1;
+      tctx.beginPath(); tctx.moveTo(PAD, y + 0.5); tctx.lineTo(W - PAD, y + 0.5); tctx.stroke();
+      y += PAD;
+      tctx.textAlign = 'left'; tctx.textBaseline = 'top';
+      tctx.fillStyle = '#333'; tctx.font = 'bold 11px "Segoe UI", Tahoma, sans-serif';
+      tctx.fillText('Legende', PAD, y);
+      y += 16;
+      rows.forEach(function (r) {
+        let x = PAD;
+        r.forEach(function (it) {
+          const ch = it.ch, st = effectiveStyle(ch);
+          tctx.save();
+          tctx.strokeStyle = ch.color; tctx.fillStyle = ch.color;
+          tctx.lineWidth = Math.max(2, effectiveLineWidth(ch));
+          if (st !== 'points') {
+            tctx.beginPath(); tctx.moveTo(x, y + 7); tctx.lineTo(x + 26, y + 7); tctx.stroke();
+          }
+          if (st === 'points' || st === 'linepoints') {
+            tctx.beginPath(); tctx.arc(x + 13, y + 7, 3, 0, Math.PI * 2); tctx.fill();
+          }
+          tctx.restore();
+          tctx.save();
+          tctx.beginPath(); tctx.rect(x + 34, y - 2, it.w - 34, ROW); tctx.clip();
+          tctx.fillStyle = '#1a1a1a'; tctx.font = font;
+          tctx.fillText(ch.name, x + 34, y);
+          if (it.sub) { tctx.fillStyle = '#777'; tctx.font = small; tctx.fillText(it.sub, x + 34, y + 15); }
+          tctx.restore();
+          x += it.w + GAP;
+        });
+        y += ROW;
+      });
+    }
+
+    tmp.toBlob(function (blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'trend_' + (new Date()).toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }, 'image/png');
+    setStatus('PNG exportiert.');
+  }
+
+  function exportCsv() {
+    const visibles = state.channelOrder.map(function (id) { return state.channels[id]; })
+      .filter(function (c) { return c.visible });
+    if (visibles.length === 0) {
+      alert('Keine sichtbaren Kanäle.');
+      return;
+    }
+    // Vereinige alle Zeitpunkte aus dem aktuellen Zeitbereich
+    const xr = state.xRange;
+    const stamps = new Set();
+    visibles.forEach(function (ch) {
+      ch.data.forEach(function (p) {
+        if (!xr || (p.t >= xr[0] && p.t <= xr[1])) stamps.add(p.t);
+      });
+    });
+    const times = Array.from(stamps).sort(function (a, b) { return a - b; });
+    if (times.length === 0) {
+      alert('Im aktuellen Zeitbereich liegen keine Werte vor.');
+      return;
+    }
+    const sep = ';';
+    const header = ['Zeitstempel'].concat(visibles.map(function (c) {
+      return c.name.replace(/[;\\r\\n]/g, ' ');
+    })).join(sep);
+    const rows = [header];
+    // Halte für jeden Kanal den nächstgelegenen vergangenen Wert (Treppe)
+    const idx = visibles.map(function () { return -1; });
+    times.forEach(function (t) {
+      const cells = [fmtDateTime(new Date(t))];
+      visibles.forEach(function (ch, ci) {
+        while (idx[ci] + 1 < ch.data.length && ch.data[idx[ci] + 1].t <= t) idx[ci]++;
+        const exact = idx[ci] >= 0 && ch.data[idx[ci]].t === t;
+        cells.push(idx[ci] >= 0 && exact ? String(ch.data[idx[ci]].v).replace('.', ',') : '');
+      });
+      rows.push(cells.join(sep));
+    });
+    const csv = '\\uFEFF' + rows.join('\\r\\n'); // BOM für Excel
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'trend_' + (new Date()).toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.csv';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    setStatus('CSV exportiert (' + times.length + ' Zeilen).');
+  }
+
+  // ---- Fenstergröße -------------------------------------------------------
+
+  window.addEventListener('resize', function () {
+    render();
+  });
+
+  // ---- Initialer Zustand --------------------------------------------------
+
+  setupCanvas();
+  render();
+  setStatus('Bereit. Datei öffnen oder per Drag & Drop laden.');
+
+  // ---- Einbettung in die DDC-Werkbank: Dateien von außen laden -----------
+  window.addEventListener('message', function (e) {
+    const m = e.data;
+    if (!m || m.type !== 'trend-load' || typeof m.text !== 'string') return;
+    try { addFile(parseTrendXml(m.text, m.name || 'Trend.xml')); }
+    catch (err) { alert('Fehler beim Laden von "' + (m.name || '') + '":\\n' + err.message); }
+  });
+  if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'trend-ready' }, '*');
+
+})();
+<\/script>
+
+</body>
+</html>
+`;
+
+  // src/ui/trend/trend.js
+  var host = null;
+  var frame = null;
+  var slot = null;
+  var ready = false;
+  var queue = [];
+  function ensure() {
+    if (host) return;
+    frame = h("iframe", { class: "trend-frame", title: "Trendviewer" });
+    frame.srcdoc = trendviewer_default;
+    host = h("div", { class: "trend-host", style: { display: "none" } }, frame);
+    document.body.appendChild(host);
+    window.addEventListener("message", (e) => {
+      if (e.source !== frame.contentWindow || !e.data || e.data.type !== "trend-ready") return;
+      ready = true;
+      for (const m of queue.splice(0)) send(m);
+    });
+    window.addEventListener("resize", place);
+    new ResizeObserver(place).observe(document.body);
+    new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
+  }
+  function send(m) {
+    if (ready) frame.contentWindow.postMessage(m, "*");
+    else queue.push(m);
+  }
+  function place() {
+    if (!host) return;
+    if (!slot || !slot.isConnected) {
+      if (host.style.display !== "none") host.style.display = "none";
+      return;
+    }
+    const r = slot.getBoundingClientRect();
+    const st = { display: "", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" };
+    for (const k in st) if (host.style[k] !== st[k]) host.style[k] = st[k];
+  }
+  function trendLoad(text, name) {
+    ensure();
+    send({ type: "trend-load", text, name });
+  }
+  VIEWS.add({
+    id: "trend",
+    label: "Trendviewer",
+    icon: "trend",
+    group: 4,
+    order: 410,
+    render(root) {
+      ensure();
+      slot = h("div", { class: "page-body flush trend-slot" });
+      root.appendChild(slot);
+      requestAnimationFrame(place);
+      place();
+    }
+  });
+  FORMATS.add({
+    id: "trend",
+    label: "Trenddatei",
+    icon: "trend",
+    exts: ["xml"],
+    order: 5,
+    desc: "*.xml mit <TREND> – Trendaufzeichnung einer Zentrale, öffnet sich im Trendviewer.",
+    sniff: (name, head) => /<TREND[\s>]/.test(head),
+    open(text, f) {
+      trendLoad(text, f.name);
+      return { view: "trend", msg: "„" + f.name + "“ im Trendviewer geöffnet." };
+    }
+  });
+
   // src/ui/main.js
   init_ext();
   init_state();
@@ -14576,7 +16552,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   init_persist();
   init_wtgml();
   var api = {
-    version: "0.9.3",
+    version: "0.10.0",
     register: ALL,
     state: APP,
     curC,
