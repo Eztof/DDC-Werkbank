@@ -254,7 +254,7 @@ async function discover(broadcast, ms, opts) {
       }
       orig(d, rinfo);
     };
-    await new Promise(res => se.sock.send(WHOIS_BC, se.dst, broadcast, () => res()));
+    for (const bc of [].concat(broadcast)) await new Promise(res => se.sock.send(WHOIS_BC, se.dst, bc, () => res()));
     await new Promise(res => setTimeout(res, ms || 3000));
     const list = [...found.values()].slice(0, 60);
     await Promise.all(list.map(async g => {

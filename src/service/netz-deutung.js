@@ -48,21 +48,19 @@ function einschaetzung(a, extra) {
   if (/domain/i.test(p.kategorie || '')) up(2, 'Windows hat sich hier an der Firmendomäne angemeldet („' + (p.name || 'Domäne') + '“). Das ist ein Firmen-/Kundennetz: nur mit Freigabe der IT scannen.');
   if (a.dot1x && a.dot1x.aktiv) up(2, 'An diesem Port läuft 802.1X (Netzwerk-Anmeldung). Das ist ein verwaltetes Netz mit Überwachung.');
   if (a.dhcp && a.dhcpServer && a.domain) up(1, 'DHCP mit DNS-Domäne „' + a.domain + '“ – sieht nach Büro-/Firmennetz aus.');
-  else if (a.dhcp && a.dhcpServer) up(1, 'Es gibt einen DHCP-Server (' + a.dhcpServer + '). Kann ein reines GA-Netz sein, aber auch ein Büronetz.');
+  else if (a.dhcp && a.dhcpServer) gruende.push({ sev: 'info', text: 'Es gibt einen DHCP-Server (' + a.dhcpServer + '), aber keine Firmendomäne.' });
   if (extra.internet) up(1, 'Von hier aus ist das Internet erreichbar – das Netz ist an eine größere Infrastruktur angebunden.');
-  const lau = extra.lauschen;
-  if (lau) {
-    if (lau.windows >= 3) up(1, lau.windows + ' Windows-Rechner melden sich im Netz (NetBIOS/LLMNR) – eher Büronetz.');
-    if (lau.quellen >= 40) up(1, lau.quellen + ' verschiedene Geräte gehört – großes Netz.');
-    if ((lau.cdp && lau.cdp.length) || (lau.lldp && lau.lldp.length)) gruende.push({ sev: 'info', text: 'Verwalteter Switch (LLDP/CDP) – die IT sieht, welches Gerät an diesem Port hängt.' });
-    if (lau.vlans && lau.vlans.length) up(1, 'Getaggte VLANs am Port (' + lau.vlans.map(v => v.id).join(', ') + ') – das ist eher ein Uplink/Trunk als eine Endgerätedose.');
-    const ga = (lau.geraete || []).filter(g => g.ga).length;
-    if (ga) gruende.push({ sev: 'ok', text: ga + ' Gerät(e) von GA-Herstellern gehört (z. B. ' + [...new Set(lau.geraete.filter(g => g.ga).map(g => g.hersteller))].slice(0, 3).join(', ') + ').' });
-    if (lau.bacnet && lau.bacnet.length) gruende.push({ sev: 'ok', text: 'BACnet-Verkehr von ' + lau.bacnet.length + ' Gerät(en) – GA-Netz.' });
+  const geraete = extra.geraete || [];
+  if (geraete.length) {
+    const win = geraete.filter(g => g.ttl > 64 && g.ttl <= 128).length;
+    if (win >= 3) up(1, win + ' Windows-Rechner im Netz – eher Büronetz.');
+    if (geraete.length >= 40) up(1, geraete.length + ' Geräte im Netz – großes Netz.');
+    const ga = geraete.filter(g => g.ga).length;
+    if (ga) gruende.push({ sev: 'ok', text: ga + ' Gerät(e) aus der Gebäudeautomation gefunden.' });
   }
   if (!a.dhcp && !a.gateway && stufe === 0) gruende.push({ sev: 'ok', text: 'Feste IP ohne Gateway – sieht nach abgeschlossenem Anlagennetz aus.' });
   if (stufe === 0 && !gruende.length) gruende.push({ sev: 'ok', text: 'Keine Hinweise auf ein Firmennetz gefunden.' });
-  gruende.push({ sev: 'info', text: 'Der Suchlauf der Werkbank ist schonend (Ping und ARP, wenige gleichzeitig; Ports nur auf Knopfdruck). Trotzdem gilt: in fremden Netzen vorher fragen.' });
+  gruende.push({ sev: 'info', text: 'Die Gerätesuche der Werkbank ist schonend (Ping, ARP, ein BACnet-Rundruf; Ports nur auf Knopfdruck). In fremden Netzen trotzdem vorher fragen.' });
   return { stufe: ['gruen', 'gelb', 'rot'][stufe], gruende };
 }
 

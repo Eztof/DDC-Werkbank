@@ -1,13 +1,11 @@
 'use strict';
 /* =========================================================================
-   Netzwerk-Scanner – Systemzugriff (Windows über PowerShell/netsh/ping/arp/
-   pktmon, Linux für Entwicklung und Tests über /sys und ip).
+   Netzwerk-Scanner – Systemzugriff (Windows über PowerShell/ping/arp,
+   Linux für Entwicklung und Tests über /sys und ip).
 
-   Lesen braucht keine Adminrechte: Adapter, Link, Geschwindigkeit, Duplex,
-   Fehlerzähler, DHCP, DNS, Profil, 802.1X, Ping, ARP, Portprüfung, BACnet.
-   Nur zwei Dinge fragen Windows nach Adminrechten (UAC-Abfrage):
-   - IP-Adresse der Netzwerkkarte ändern (netsh)
-   - „Lauschen“: Mitschnitt mit pktmon (in Windows eingebaut)
+   Alles ohne Adminrechte (der Benutzer hat keine): Adapter, Link,
+   Geschwindigkeit, Duplex, Fehlerzähler, DHCP, DNS, Profil, 802.1X, Ping,
+   ARP, Portprüfung, BACnet Who-Is. Es wird nichts am Laptop verändert.
    ========================================================================= */
 const { execFile, spawn } = require('child_process');
 const fs = require('fs');
@@ -213,10 +211,11 @@ const nameVon = ip => within(1200, dns.promises.reverse(ip).then(n => n[0] || ''
 
 /* ---------- Suchlauf im Netz ---------- */
 async function scan(body, demo) {
-  const quelle = L.isIp(body.quelle) ? body.quelle : '';
+  const quelle = L.isIp(body.quelle) && !L.isApipa(body.quelle) ? body.quelle : '';
   let ziele = body.bereich ? L.parseRange(body.bereich, 1024) : null;
   if (!ziele && quelle && body.prefix) ziele = L.hostsOf(quelle, +body.prefix, 1024).hosts;
-  if (!ziele || !ziele.length) return { ok: false, err: 'Bereich nicht verstanden. Beispiele: 192.168.24.0/24 oder 192.168.24.1-254' };
+  if (body.nurBacnet) ziele = [];
+  else if (!ziele || !ziele.length) return { ok: false, err: 'Bereich nicht verstanden. Beispiele: 192.168.24.0/24 oder 192.168.24.1-254' };
   if (demo) return demo.scan(ziele, quelle);
   const t0 = Date.now();
   const treffer = new Map();
@@ -239,12 +238,13 @@ async function scan(body, demo) {
     const t = treffer.get(a.ip) || { ip: a.ip, ping: false };
     t.mac = a.mac; treffer.set(a.ip, t);
   }
-  /* BACnet: Who-Is an die Broadcastadresse */
+  /* BACnet: Who-Is an die Broadcastadresse des eigenen Netzes und an alle (255.255.255.255) –
+     so melden sich Zentralen auch, wenn der Laptop (noch) keine passende IP hat */
   let bacnet = [];
-  if (quelle && body.bacnet !== false) {
-    const pre = +body.prefix || 24;
-    const bc = L.intToIp((L.ipToInt(quelle) | (~(pre <= 0 ? 0 : (0xFFFFFFFF << (32 - pre))) >>> 0)) >>> 0);
-    try { const d = await B.discover(bc, 2500); bacnet = d.geraete || []; } catch (e) { bacnet = []; }
+  if (body.bacnet !== false) {
+    const ziel = ['255.255.255.255'];
+    if (quelle) { const pre = +body.prefix || 24; ziel.unshift(L.intToIp((L.ipToInt(quelle) | (~(pre <= 0 ? 0 : (0xFFFFFFFF << (32 - pre))) >>> 0)) >>> 0)); }
+    try { const d = await B.discover(ziel, 3000); bacnet = d.geraete || []; } catch (e) { bacnet = []; }
     for (const g of bacnet) { const t = treffer.get(g.ip) || { ip: g.ip, ping: false }; t.bacnet = { inst: g.inst, name: g.name, model: g.model, vendor: g.vendor }; treffer.set(g.ip, t); }
   }
   const liste = [...treffer.values()].sort((a, b) => L.ipToInt(a.ip) - L.ipToInt(b.ip));
@@ -252,7 +252,7 @@ async function scan(body, demo) {
     t.hersteller = t.mac ? L.vendorOf(t.mac) : ''; t.ga = L.isGaVendor(t.hersteller) || !!t.bacnet;
     t.art = L.ttlArt(t.ttl); t.name = await nameVon(t.ip);
   }));
-  return { ok: true, ziele: ziele.length, dauer: Math.round((Date.now() - t0) / 100) / 10, geraete: liste };
+  return { ok: true, ziele: ziele.length, dauer: Math.round((Date.now() - t0) / 100) / 10, geraete: liste, netze: L.netzeAus(liste.map(g => g.ip)) };
 }
 
 /* ---------- Internet / Erreichbarkeit ---------- */
@@ -262,141 +262,6 @@ async function internet() {
   return { ok: true, dns: !!d, internet: t };
 }
 
-/* ---------- Admin-Schritte (UAC): eine .cmd-Datei erhöht ausführen ---------- */
-async function alsAdmin(zeilen, ms) {
-  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ddc-werkbank-netz-'));
-  const bat = path.join(dir, 'schritt.cmd');
-  const text = ['@echo off', 'chcp 65001 >nul', 'set D=%~dp0'].concat(zeilen).join('\r\n') + '\r\n';
-  await fsp.writeFile(bat, text, 'utf8');
-  const r = await ps("try { $p=Start-Process -FilePath $env:WB_BAT -Verb RunAs -Wait -PassThru -WindowStyle Hidden; exit $p.ExitCode } catch { Write-Output ('UAC: ' + $_.Exception.Message); exit 1223 }", { WB_BAT: bat }, ms || 120000);
-  let ausgabe = '';
-  try { ausgabe = dec(await fsp.readFile(path.join(dir, 'out.txt'))); } catch (e) {}
-  return { dir, code: r.code, abgebrochen: r.code === 1223 || /UAC:/.test(r.out), text: (ausgabe || '').trim(), uac: (r.out.match(/UAC: .*/) || [''])[0] };
-}
-const nameOk = n => typeof n === 'string' && n.length > 0 && n.length < 120 && !/["%^&|<>\r\n]/.test(n);
-
-function ipBefehle(b, a) {
-  const q = '"' + a.name + '"';
-  const out = '>> "%D%out.txt" 2>&1';
-  const z = [];
-  if (b.modus === 'dhcp') {
-    z.push(`netsh interface ipv4 set address name=${q} source=dhcp ${out}`, 'if errorlevel 1 set RC=1');
-    z.push(`netsh interface ipv4 set dnsservers name=${q} source=dhcp ${out}`);
-  } else if (b.modus === 'fest') {
-    z.push(`netsh interface ipv4 set address name=${q} static ${b.ip} ${L.maskText(b.prefix)}${b.gateway ? ' ' + b.gateway : ''} ${out}`, 'if errorlevel 1 set RC=1');
-    if (b.dns) z.push(`netsh interface ipv4 set dnsservers name=${q} static ${b.dns} primary validate=no ${out}`);
-    for (const x of b.weitere || []) z.push(`netsh interface ipv4 add address name=${q} ${x.ip} ${L.maskText(x.prefix)} ${out}`);
-  } else if (b.modus === 'zusatz') {
-    z.push(`netsh interface ipv4 add address name=${q} ${b.ip} ${L.maskText(b.prefix)} ${out}`, 'if errorlevel 1 set RC=1');
-  } else if (b.modus === 'zusatz-weg') {
-    z.push(`netsh interface ipv4 delete address name=${q} ${b.ip} ${out}`, 'if errorlevel 1 set RC=1');
-  }
-  return ['set RC=0'].concat(z, ['exit /b %RC%']);
-}
-
-/* body: { name, modus: dhcp|fest|zusatz|zusatz-weg, ip, prefix, gateway, dns }   vorherDatei: Zustand vor der ersten Änderung */
-async function ipSetzen(body, vorherDatei, demo) {
-  const b = body || {};
-  if (!nameOk(b.name)) return { ok: false, err: 'Adaptername fehlt/ungültig' };
-  if (!['dhcp', 'fest', 'zusatz', 'zusatz-weg', 'zurueck'].includes(b.modus)) return { ok: false, err: 'unbekannte Art' };
-  const liste = demo ? demo.adapter() : (WIN ? await adapterWin() : await adapterLinux());
-  const a = (liste.adapter || []).find(x => x.name === b.name);
-  if (!a) return { ok: false, err: 'Adapter „' + b.name + '“ nicht gefunden' };
-  let vorher = {};
-  try { vorher = JSON.parse(await fsp.readFile(vorherDatei, 'utf8')); } catch (e) {}
-  if (b.modus === 'zurueck') {
-    const v = vorher[a.name];
-    if (!v) return { ok: false, err: 'Kein gespeicherter Zustand für diesen Adapter.' };
-    const man = (v.ipv4 || []).filter(x => x.herkunft === 'manuell');
-    Object.assign(b, v.dhcp || !man.length ? { modus: 'dhcp' } : { modus: 'fest', ip: man[0].ip, prefix: man[0].prefix, gateway: v.gateway, dns: (v.dns || [])[0], weitere: man.slice(1) });
-    b.zurueck = true;
-  }
-  if (b.modus !== 'dhcp') {
-    if (!L.isIp(b.ip)) return { ok: false, err: 'IP-Adresse ungültig' };
-    if (b.modus !== 'zusatz-weg') {
-      b.prefix = parseInt(b.prefix, 10);
-      if (!(b.prefix >= 8 && b.prefix <= 30)) return { ok: false, err: 'Subnetzmaske ungültig (/8 … /30)' };
-    }
-    if (b.gateway && (!L.isIp(b.gateway) || !L.sameNet(b.ip, b.gateway, b.prefix))) return { ok: false, err: 'Gateway liegt nicht im Netz der IP-Adresse' };
-    if (b.dns && !L.isIp(b.dns)) return { ok: false, err: 'DNS-Server ungültig' };
-    if (b.modus === 'zusatz' && a.dhcp) return { ok: false, err: 'Eine zusätzliche IP geht nur, wenn die Karte eine feste IP hat (Windows erlaubt das bei DHCP nicht). Stattdessen „Feste IP“ verwenden.' };
-  }
-  if (!b.zurueck && !vorher[a.name]) {
-    vorher[a.name] = { dhcp: a.dhcp, ipv4: a.ipv4, gateway: a.gateway, dns: a.dns, zeit: new Date().toISOString() };
-    try { await fsp.mkdir(path.dirname(vorherDatei), { recursive: true }); await fsp.writeFile(vorherDatei, JSON.stringify(vorher, null, 1)); } catch (e) {}
-  }
-  if (demo) return demo.ipSetzen(b);
-  if (!WIN) return { ok: false, err: 'IP ändern gibt es nur unter Windows.' };
-  const r = await alsAdmin(ipBefehle(b, a), 90000);
-  fsp.rm(r.dir, { recursive: true, force: true }).catch(() => {});
-  if (r.abgebrochen) return { ok: false, err: 'Windows hat keine Adminrechte bekommen (Abfrage abgebrochen oder nicht erlaubt). ' + r.uac.replace(/^UAC: /, '') };
-  if (r.code !== 0) return { ok: false, err: 'netsh meldet einen Fehler: ' + (r.text || 'Code ' + r.code) };
-  if (b.zurueck) { delete vorher[a.name]; try { await fsp.writeFile(vorherDatei, JSON.stringify(vorher, null, 1)); } catch (e) {} }
-  return { ok: true, text: r.text };
-}
-async function vorherLesen(vorherDatei) { try { return JSON.parse(await fsp.readFile(vorherDatei, 'utf8')); } catch (e) { return {}; } }
-
-/* ---------- Lauschen: Mitschnitt mit pktmon (Admin), dann auswerten ---------- */
-let lauschtGerade = false;
-async function lauschen(body, demo) {
-  const sek = Math.min(Math.max(parseInt(body.sekunden, 10) || 65, 10), 180);
-  const liste = demo ? demo.adapter() : (WIN ? await adapterWin() : await adapterLinux());
-  const a = (liste.adapter || []).find(x => x.name === body.name);
-  if (!a) return { ok: false, err: 'Adapter nicht gefunden' };
-  if (demo) return Object.assign({ ok: true, sekunden: sek }, auswerten(demo.mitschnitt(), a, liste.adapter));
-  if (!WIN) return { ok: false, err: 'Lauschen gibt es nur unter Windows (pktmon).' };
-  if (lauschtGerade) return { ok: false, err: 'Es läuft schon ein Mitschnitt.' };
-  lauschtGerade = true;
-  try {
-    const r = await alsAdmin([
-      'pktmon stop >nul 2>&1',
-      'pktmon filter remove >nul 2>&1',
-      'pktmon start --capture --comp nics --pkt-size 0 --file-size 64 --file-name "%D%cap.etl" > "%D%out.txt" 2>&1',
-      'if errorlevel 1 exit /b 2',
-      'ping -n ' + (sek + 1) + ' 127.0.0.1 >nul',
-      'pktmon stop >> "%D%out.txt" 2>&1',
-      'pktmon etl2pcap "%D%cap.etl" --out "%D%cap.pcapng" >> "%D%out.txt" 2>&1',
-      'exit /b 0'
-    ], (sek + 90) * 1000);
-    try {
-      if (r.abgebrochen) return { ok: false, err: 'Windows hat keine Adminrechte bekommen (Abfrage abgebrochen oder nicht erlaubt). Lauschen braucht Adminrechte.' };
-      if (r.code === 2) return { ok: false, err: 'pktmon ließ sich nicht starten: ' + r.text.slice(0, 400) };
-      let buf;
-      try { buf = await fsp.readFile(path.join(r.dir, 'cap.pcapng')); }
-      catch (e) { return { ok: false, err: 'Kein Mitschnitt entstanden. pktmon meldet: ' + (r.text || '–').slice(0, 400) }; }
-      return Object.assign({ ok: true, sekunden: sek }, auswerten(L.parseCapture(buf), a, liste.adapter));
-    } finally { fsp.rm(r.dir, { recursive: true, force: true }).catch(() => {}); }
-  } finally { lauschtGerade = false; }
-}
-/* Rahmen der richtigen Karte herausfiltern: pktmon schneidet alle Karten mit */
-function auswerten(frames, a, alle) {
-  const mine = a.mac, fremde = new Set((alle || []).filter(x => x.mac && x.mac !== mine).map(x => x.mac));
-  const proIf = new Map();
-  for (const f of frames) {
-    const s = proIf.get(f.ifId) || { n: 0, mine: 0, fremd: 0 };
-    s.n++;
-    const d = f.data; if (d && d.length >= 12) {
-      const dst = Array.from(d.subarray(0, 6), x => x.toString(16).padStart(2, '0')).join(':'), src = Array.from(d.subarray(6, 12), x => x.toString(16).padStart(2, '0')).join(':');
-      if (src === mine || dst === mine) s.mine++;
-      if (fremde.has(src) || fremde.has(dst)) s.fremd++;
-    }
-    proIf.set(f.ifId, s);
-  }
-  let ids = [...proIf].filter(([, s]) => s.mine > 0 && s.mine >= s.fremd).map(([id]) => id);
-  let sicher = true;
-  if (!ids.length) { ids = [...proIf].filter(([, s]) => s.fremd === 0).map(([id]) => id); sicher = false; }
-  const keep = new Set(ids);
-  const R = L.analyseFrames(frames.filter(f => keep.has(f.ifId)), [mine]);
-  R.zuordnungUnsicher = !sicher && proIf.size > 1;
-  /* Vorschlag: im meistgehörten Netz eine freie Adresse */
-  if (R.netze.length) {
-    const n = R.netze[0];
-    R.vorschlag = { netz: n.netz, ip: L.freieIp(n.netz, n.ips), prefix: 24 };
-  }
-  return R;
-}
-
 module.exports = {
-  WIN, adapter: () => WIN ? adapterWin() : adapterLinux(), linkZustand, pingSerie, pingEins, traceroute, arpTabelle, portsPruefen, scan, internet,
-  ipSetzen, vorherLesen, lauschen, auswerten, ipBefehle, PORTS
+  WIN, adapter: () => WIN ? adapterWin() : adapterLinux(), linkZustand, pingSerie, pingEins, traceroute, arpTabelle, portsPruefen, scan, internet, PORTS
 };

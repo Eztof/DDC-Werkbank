@@ -169,20 +169,17 @@ async function handleWd(req, res, u) {
   send({ ok: false, err: 'unbekannte Route' }, 404);
 }
 
-/* Netzwerk-Scanner: Adapter, Link, Ping, Suchlauf, Ports, IP ändern, Lauschen (nur für die eigene Seite) */
+/* Netzwerk-Scanner: Adapter, Link, Ping, Suchlauf, Ports – nur lesen, ohne Adminrechte (nur für die eigene Seite) */
 async function handleNetz(req, res, u) {
   const send = (obj, code) => { res.writeHead(code || 200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
   if (!D.erlaubt(req.headers, PORT)) return send({ ok: false, err: 'nur für die Werkbank-Seite selbst' }, 403);
   const what = u.pathname.slice('/api/netz/'.length), q = u.searchParams;
   const demo = q.get('demo') === '1' ? NDEMO : null;
-  const VORHER = path.join(DATA_DIR, 'netz-vorher.json');
   let body = {};
   if (req.method === 'POST') { try { body = await readBody(req, 64 * 1024); } catch (e) { return send({ ok: false, err: 'ungültiger Body' }, 400); } }
   try {
     if (what === 'adapter') {
-      const r = demo ? demo.adapter() : await N.adapter();
-      r.vorher = Object.keys(await N.vorherLesen(VORHER));
-      return send(r);
+      return send(demo ? demo.adapter() : await N.adapter());
     }
     if (what === 'link') return send(demo ? demo.link() : await N.linkZustand(String(q.get('name') || '')));
     if (what === 'internet') return send(demo ? { ok: true, dns: false, internet: false } : await N.internet());
@@ -194,8 +191,6 @@ async function handleNetz(req, res, u) {
     if (what === 'trace') { if (!zielOk) return send({ ok: false, err: 'Ziel ungültig' }); return send(demo ? { ok: true, text: ' 1    <1 ms    <1 ms    <1 ms  ' + ziel } : await N.traceroute(ziel)); }
     if (what === 'scan') return send(await N.scan(Object.assign({}, body, { quelle }), demo));
     if (what === 'ports') return send(demo ? demo.ports(String(body.ip)) : await N.portsPruefen(String(body.ip || ''), quelle));
-    if (what === 'ip') return send(await N.ipSetzen(body, VORHER, demo));
-    if (what === 'lauschen') return send(await N.lauschen(body, demo));
     return send({ ok: false, err: 'unbekannte Route' }, 404);
   } catch (e) {
     return send({ ok: false, err: String(e && e.message || e) });

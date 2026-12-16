@@ -683,30 +683,27 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
 .wdsvc-it .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wdsvc-it.file .nm { font-weight: 600; }
 .wdsvc-it .sz { width: 64px; text-align: right; }
-/* Netzwerk-Scanner */
-.nw-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
-.nw-grid .nwk-lauschen, .nw-grid .nwk-scan, .nw-grid .nwk-ip, .nw-grid .nwk-ping { grid-column: 1 / -1; }
-.nw-card h4 { margin: 14px 0 6px; font: 600 13px/18px var(--font); }
-.nw-big, .nw-ampel { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 10px; }
-.nw-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-3, #999); flex: none; }
-.nw-big.ok .nw-dot, .nw-ampel.gruen .nw-dot { background: var(--ok); }
-.nw-big.warn .nw-dot, .nw-ampel.gelb .nw-dot { background: var(--warn); }
-.nw-big.err .nw-dot, .nw-ampel.rot .nw-dot { background: var(--err); }
-.nw-ampel { padding: 8px 12px; border-radius: 6px; background: var(--card-3); border: 1px solid var(--stroke); }
-.nw-ampel.gruen { background: var(--ok-bg); } .nw-ampel.gelb { background: var(--warn-bg); } .nw-ampel.rot { background: var(--err-bg); }
-.nw-hints { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.nw-hint { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 18px; }
-.nw-hint > svg, .nw-hint > .i { flex: none; margin-top: 1px; }
-.nw-hint.ok > :first-child { color: var(--ok); } .nw-hint.warn > :first-child { color: var(--warn); }
-.nw-hint.err > :first-child { color: var(--err); } .nw-hint.info > :first-child { color: var(--inf); }
-.nw-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--stroke); }
+/* Netzwerk: Dose prüfen */
+.nw-kopf { margin-bottom: 12px; }
+.nw-card { margin-bottom: 12px; max-width: 1100px; }
+.nw-kopf { max-width: 1100px; }
+.nw-checks { display: flex; flex-direction: column; }
+.nw-check { display: grid; grid-template-columns: 22px 170px 1fr; gap: 10px; align-items: baseline; padding: 8px 4px; border-bottom: 1px solid var(--stroke); font-size: 13px; }
+.nw-checks .nw-check:last-child { border-bottom: 0; }
+.nw-ic { align-self: start; padding-top: 1px; }
+.nw-check.ok .nw-ic { color: var(--ok); } .nw-check.warn .nw-ic { color: var(--warn); }
+.nw-check.err .nw-ic { color: var(--err); } .nw-check.info .nw-ic { color: var(--inf); }
+.nw-lab { color: var(--text-2); }
+.nw-val { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.nw-check.err .nw-val { color: var(--err); }
+.nw-txt { display: block; font-weight: 400; color: var(--text-2); font-size: 12px; line-height: 17px; margin-top: 2px; }
 .nw-log { max-height: 160px; overflow: auto; margin-top: 8px; padding: 6px 10px; font-size: 12px; background: var(--card-3); border: 1px solid var(--stroke); border-radius: 6px; }
 .nw-log .warn { color: var(--warn); }
 .nw-pre { max-height: 240px; overflow: auto; margin: 8px 0 0; padding: 8px 10px; font-size: 12px; background: var(--card-3); border: 1px solid var(--stroke); border-radius: 6px; white-space: pre-wrap; }
-.nw-tab { max-height: 420px; border: 1px solid var(--stroke); border-radius: 6px; margin-top: 6px; }
+.nw-tab { max-height: 460px; border: 1px solid var(--stroke); border-radius: 6px; margin-top: 6px; }
 .badge.nw-ga { margin-left: 6px; background: var(--ok); }
-.nw-port { margin: 0 3px 2px 0; }
-.nw-netze { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.nw-port { margin: 0 4px 3px 0; }
+.page-body > .infobar.inf { max-width: 1100px; box-sizing: border-box; }
 </style>
 </head>
 <body>
@@ -4178,8 +4175,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       }
     }[key];
     if (!K) return arts.slice();
-    const kv2 = new Map(arts.map((a) => [a, K(a)]));
-    return arts.slice().sort((x, y) => natCmp(kv2.get(x), kv2.get(y)) || idx.get(x) - idx.get(y));
+    const kv = new Map(arts.map((a) => [a, K(a)]));
+    return arts.slice().sort((x, y) => natCmp(kv.get(x), kv.get(y)) || idx.get(x) - idx.get(y));
   }
   function wdArtTable(main, D, ctx) {
     const { isp, persons, rerender, changed, multi } = ctx;
@@ -5830,33 +5827,33 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       b.appendChild(h("h4", null, title));
       b.appendChild(h("div", { class: "dlist" }, rows2));
     };
-    const kv2 = (k, v, cls) => h("div", { class: cls || "" }, h("span", { class: "k" }, k), h("span", { class: "v" }, v));
+    const kv = (k, v, cls) => h("div", { class: cls || "" }, h("span", { class: "k" }, k), h("span", { class: "v" }, v));
     const rows = [];
-    rows.push(kv2("Art", (KIND_INFO[p.kind] || {}).name + (p.subType ? " · " + p.subType : "")));
-    if (p.module) rows.push(kv2(C.format === "DDC3000" ? "Kreis" : "Modul", p.module + (p.moduleType ? " · " + p.moduleType : "")));
-    if (p.paraText && p.paraText !== p.name) rows.push(kv2("Text am Wert", p.paraText));
-    if (p.sensorType) rows.push(kv2("Fühlertyp", p.sensorType));
-    if (p.declaredKind && p.declaredKind !== p.kind && p.kind !== "frei") rows.push(kv2("Deklariert", p.declaredKind));
-    if (p.invert) rows.push(kv2("Invertierung", "aktiv (F014)"));
-    if (p.trend) rows.push(kv2("Trend", "BACnet Trend-Log aktiv"));
-    if (p.dfltName) rows.push(kv2("Klartext", h("span", { class: "pill warn" }, "Standardtext – kein Klartext vergeben")));
+    rows.push(kv("Art", (KIND_INFO[p.kind] || {}).name + (p.subType ? " · " + p.subType : "")));
+    if (p.module) rows.push(kv(C.format === "DDC3000" ? "Kreis" : "Modul", p.module + (p.moduleType ? " · " + p.moduleType : "")));
+    if (p.paraText && p.paraText !== p.name) rows.push(kv("Text am Wert", p.paraText));
+    if (p.sensorType) rows.push(kv("Fühlertyp", p.sensorType));
+    if (p.declaredKind && p.declaredKind !== p.kind && p.kind !== "frei") rows.push(kv("Deklariert", p.declaredKind));
+    if (p.invert) rows.push(kv("Invertierung", "aktiv (F014)"));
+    if (p.trend) rows.push(kv("Trend", "BACnet Trend-Log aktiv"));
+    if (p.dfltName) rows.push(kv("Klartext", h("span", { class: "pill warn" }, "Standardtext – kein Klartext vergeben")));
     sec("Allgemein", rows);
     const vr = [];
-    if (p.value.stored) vr.push(kv2("Gespeichert", valText(p.value.stored) + (p.value.stored.counter ? "  · Zähler " + p.value.stored.counter : "")));
-    if (p.value.eff && p.value.eff !== p.value.stored) vr.push(kv2("Wirksam", valText(p.value.eff)));
-    if (p.value.invalid) vr.push(kv2("Status", h("span", { class: "pill err" }, "ungültig (Fühlerbruch/-kurzschluss oder nicht angeschlossen)")));
-    if (p.value.deleted) vr.push(kv2("Status", h("span", { class: "pill warn" }, "Wert gelöscht")));
-    if (p.corr && p.corr.num) vr.push(kv2("Korrektur", pinCorrText(p)));
+    if (p.value.stored) vr.push(kv("Gespeichert", valText(p.value.stored) + (p.value.stored.counter ? "  · Zähler " + p.value.stored.counter : "")));
+    if (p.value.eff && p.value.eff !== p.value.stored) vr.push(kv("Wirksam", valText(p.value.eff)));
+    if (p.value.invalid) vr.push(kv("Status", h("span", { class: "pill err" }, "ungültig (Fühlerbruch/-kurzschluss oder nicht angeschlossen)")));
+    if (p.value.deleted) vr.push(kv("Status", h("span", { class: "pill warn" }, "Wert gelöscht")));
+    if (p.corr && p.corr.num) vr.push(kv("Korrektur", pinCorrText(p)));
     sec("Wert", vr);
     const extra = (pred) => {
-      for (const X of PIN_SECTIONS.list(pred)) safely("Abschnitt " + X.id, () => X.render(C, p, sec, kv2));
+      for (const X of PIN_SECTIONS.list(pred)) safely("Abschnitt " + X.id, () => X.render(C, p, sec, kv));
     };
     extra((X) => X.order < 50);
     if (p.sources.length) sec("Quelle (wird angesteuert von)", p.sources.map((e) => edgeRow(C, e, "from")));
     if (p.consumers.length) sec("Verwendet von (" + p.consumers.length + ")", p.consumers.map((e) => edgeRow(C, e, "to")));
-    if (p.bacnet.length) sec("BACnet", p.bacnet.map((x) => kv2(x.blabel, h("span", null, h("span", { class: "mono" }, x.inst || "–"), x.cov ? h("small", null, "COV-Inkrement " + x.cov) : null, x.text ? h("small", null, x.text) : null))));
-    if (p.alarms.length) sec("Meldungen", p.alarms.map((fo) => kv2("FSelMO", [foVal(fo, "1"), foVal(fo, "102") ? "Prio " + foVal(fo, "102") : "", foVal(fo, "6")].filter(Boolean).join(" · ") || fo.addr)));
-    if (p.funcs.length) sec("Funktionen", p.funcs.filter((f) => !/^FB_/.test(f.type) || f.type === "FB_TR").map((f) => kv2(f.type, h("span", null, f.label, f.paras.length ? h("small", null, f.paras.join(" · ")) : null))));
+    if (p.bacnet.length) sec("BACnet", p.bacnet.map((x) => kv(x.blabel, h("span", null, h("span", { class: "mono" }, x.inst || "–"), x.cov ? h("small", null, "COV-Inkrement " + x.cov) : null, x.text ? h("small", null, x.text) : null))));
+    if (p.alarms.length) sec("Meldungen", p.alarms.map((fo) => kv("FSelMO", [foVal(fo, "1"), foVal(fo, "102") ? "Prio " + foVal(fo, "102") : "", foVal(fo, "6")].filter(Boolean).join(" · ") || fo.addr)));
+    if (p.funcs.length) sec("Funktionen", p.funcs.filter((f) => !/^FB_/.test(f.type) || f.type === "FB_TR").map((f) => kv(f.type, h("span", null, f.label, f.paras.length ? h("small", null, f.paras.join(" · ")) : null))));
     const fs = C.findings.filter((f) => f.ref && (f.ref.pin === p.uid || f.ref.node === p.nodeId));
     if (fs.length) {
       b.appendChild(h("h4", null, "Befunde"));
@@ -6186,11 +6183,11 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         ["att", "mit Funktionen / Anhang", (p) => p.funcs.length || p.alarms.length || p.bacnet.length || p.invert]
       ].forEach(([id, label, test], i) => PIN_FILTERS.add({ id, label, order: 10 + i * 10, test }));
       PIN_FILTERS.add({ id: "live", label: "mit Live-Wert", order: 95, show: (C, ctx) => !!ctx.live, test: (p, ctx, C) => !!liveOfPin(C, p) });
-      PIN_SECTIONS.add({ id: "live", order: 15, render(C, p, sec, kv2) {
+      PIN_SECTIONS.add({ id: "live", order: 15, render(C, p, sec, kv) {
         const f = livePinText(C, p);
         if (!f) return;
         const L = liveInfo(C.cid);
-        sec("Live", [kv2("Wert", h("span", { class: f.cls }, f.t)), kv2("Quelle", L.label + (L.ip ? " · " + L.ip : "") + " · Stand " + L.stamp)]);
+        sec("Live", [kv("Wert", h("span", { class: f.cls }, f.t)), kv("Quelle", L.label + (L.ip ? " · " + L.ip : "") + " · Stand " + L.stamp)]);
       } });
       SEARCH.add({
         id: "klemmen",
@@ -10097,7 +10094,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       { class: "nav-foot" },
       h("div", { class: "nav-sep" }),
       h("div", { class: "nav-head", title: "Alle Daten bleiben auf diesem Rechner." }, h("span", { style: { display: "inline-flex", gap: "6px", alignItems: "center" } }, icon("lock"), "Offline · keine Datenübertragung")),
-      h("div", { class: "nav-head", style: { opacity: ".7" } }, "Version 0.11.1")
+      h("div", { class: "nav-head", style: { opacity: ".7" } }, "Version 0.12.0")
     ));
   }
   function renderTitle() {
@@ -10492,7 +10489,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     "src/service/netz-deutung.js"(exports, module) {
       "use strict";
       var fmtSpeed2 = (bps) => !bps ? "—" : bps >= 1e9 ? (bps / 1e9).toLocaleString("de-DE") + " Gbit/s" : Math.round(bps / 1e6) + " Mbit/s";
-      function linkDeutung2(a, verlauf) {
+      function linkDeutung(a, verlauf) {
         const out = [];
         const add = (sev, titel, text) => out.push({ sev, titel, text });
         if (!a) return out;
@@ -10542,24 +10539,22 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         if (/domain/i.test(p.kategorie || "")) up(2, "Windows hat sich hier an der Firmendomäne angemeldet („" + (p.name || "Domäne") + "“). Das ist ein Firmen-/Kundennetz: nur mit Freigabe der IT scannen.");
         if (a.dot1x && a.dot1x.aktiv) up(2, "An diesem Port läuft 802.1X (Netzwerk-Anmeldung). Das ist ein verwaltetes Netz mit Überwachung.");
         if (a.dhcp && a.dhcpServer && a.domain) up(1, "DHCP mit DNS-Domäne „" + a.domain + "“ – sieht nach Büro-/Firmennetz aus.");
-        else if (a.dhcp && a.dhcpServer) up(1, "Es gibt einen DHCP-Server (" + a.dhcpServer + "). Kann ein reines GA-Netz sein, aber auch ein Büronetz.");
+        else if (a.dhcp && a.dhcpServer) gruende.push({ sev: "info", text: "Es gibt einen DHCP-Server (" + a.dhcpServer + "), aber keine Firmendomäne." });
         if (extra.internet) up(1, "Von hier aus ist das Internet erreichbar – das Netz ist an eine größere Infrastruktur angebunden.");
-        const lau = extra.lauschen;
-        if (lau) {
-          if (lau.windows >= 3) up(1, lau.windows + " Windows-Rechner melden sich im Netz (NetBIOS/LLMNR) – eher Büronetz.");
-          if (lau.quellen >= 40) up(1, lau.quellen + " verschiedene Geräte gehört – großes Netz.");
-          if (lau.cdp && lau.cdp.length || lau.lldp && lau.lldp.length) gruende.push({ sev: "info", text: "Verwalteter Switch (LLDP/CDP) – die IT sieht, welches Gerät an diesem Port hängt." });
-          if (lau.vlans && lau.vlans.length) up(1, "Getaggte VLANs am Port (" + lau.vlans.map((v) => v.id).join(", ") + ") – das ist eher ein Uplink/Trunk als eine Endgerätedose.");
-          const ga = (lau.geraete || []).filter((g) => g.ga).length;
-          if (ga) gruende.push({ sev: "ok", text: ga + " Gerät(e) von GA-Herstellern gehört (z. B. " + [...new Set(lau.geraete.filter((g) => g.ga).map((g) => g.hersteller))].slice(0, 3).join(", ") + ")." });
-          if (lau.bacnet && lau.bacnet.length) gruende.push({ sev: "ok", text: "BACnet-Verkehr von " + lau.bacnet.length + " Gerät(en) – GA-Netz." });
+        const geraete = extra.geraete || [];
+        if (geraete.length) {
+          const win = geraete.filter((g) => g.ttl > 64 && g.ttl <= 128).length;
+          if (win >= 3) up(1, win + " Windows-Rechner im Netz – eher Büronetz.");
+          if (geraete.length >= 40) up(1, geraete.length + " Geräte im Netz – großes Netz.");
+          const ga = geraete.filter((g) => g.ga).length;
+          if (ga) gruende.push({ sev: "ok", text: ga + " Gerät(e) aus der Gebäudeautomation gefunden." });
         }
         if (!a.dhcp && !a.gateway && stufe === 0) gruende.push({ sev: "ok", text: "Feste IP ohne Gateway – sieht nach abgeschlossenem Anlagennetz aus." });
         if (stufe === 0 && !gruende.length) gruende.push({ sev: "ok", text: "Keine Hinweise auf ein Firmennetz gefunden." });
-        gruende.push({ sev: "info", text: "Der Suchlauf der Werkbank ist schonend (Ping und ARP, wenige gleichzeitig; Ports nur auf Knopfdruck). Trotzdem gilt: in fremden Netzen vorher fragen." });
+        gruende.push({ sev: "info", text: "Die Gerätesuche der Werkbank ist schonend (Ping, ARP, ein BACnet-Rundruf; Ports nur auf Knopfdruck). In fremden Netzen trotzdem vorher fragen." });
         return { stufe: ["gruen", "gelb", "rot"][stufe], gruende };
       }
-      module.exports = { fmtSpeed: fmtSpeed2, linkDeutung: linkDeutung2, einschaetzung: einschaetzung2 };
+      module.exports = { fmtSpeed: fmtSpeed2, linkDeutung, einschaetzung: einschaetzung2 };
     }
   });
 
@@ -12178,7 +12173,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           dl.appendChild(h("dt", null, s2.k));
           dl.appendChild(h("dd", { class: s2.warn ? "warn" : "" }, s2.v));
         }
-        const card2 = h("div", { class: "card" }, h("h3", null, icon(g === "Netzwerk" ? "bacnet" : g === "Gerät" ? "cpu" : g === "Meldungsversand" ? "bell" : g.startsWith("Neustarts") ? "clock" : "info"), g), dl);
+        const card = h("div", { class: "card" }, h("h3", null, icon(g === "Netzwerk" ? "bacnet" : g === "Gerät" ? "cpu" : g === "Meldungsversand" ? "bell" : g.startsWith("Neustarts") ? "clock" : "info"), g), dl);
         if (list.length > show.length) {
           const more = h("a", { class: "small", style: { display: "inline-block", marginTop: "8px" } }, "alle " + list.length + " anzeigen");
           more.onclick = () => {
@@ -12189,9 +12184,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
             more.remove();
           };
-          card2.appendChild(more);
+          card.appendChild(more);
         }
-        cards.appendChild(card2);
+        cards.appendChild(card);
       }
       if (C.users.length) {
         let shown = false;
@@ -12938,7 +12933,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       return;
     }
     const d = ONLINE.dev, C = ONLINE.C;
-    const kv2 = h(
+    const kv = h(
       "dl",
       { class: "kv" },
       h("dt", null, "Objektname"),
@@ -12952,7 +12947,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       h("dt", null, "Device-Instanz"),
       h("dd", null, String(d.inst) + (d.vendor != null ? "  ·  Hersteller-ID " + d.vendor : ""))
     );
-    const dcard = h("div", { class: "card", style: { marginBottom: "14px" } }, h("h3", null, icon("station"), "Verbundene Zentrale ", h("span", { class: "badge soft" }, ONLINE.ip)), kv2);
+    const dcard = h("div", { class: "card", style: { marginBottom: "14px" } }, h("h3", null, icon("station"), "Verbundene Zentrale ", h("span", { class: "badge soft" }, ONLINE.ip)), kv);
     if (C && C.meta && C.meta.bacnetDevId && String(C.meta.bacnetDevId) !== String(d.inst))
       dcard.appendChild(h("div", { class: "infobar warn", style: { marginTop: "10px" } }, icon("alert"), h("div", null, "Die geladene Sicherung gehört zu Device-Instanz ", h("b", null, String(C.meta.bacnetDevId)), ", verbunden ist aber ", h("b", null, String(d.inst)), ". Eventuell eine andere Zentrale.")));
     root.appendChild(dcard);
@@ -13432,10 +13427,10 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   }
   function centralsCard() {
     const list = kpCentrals();
-    const card2 = h("div", { class: "card", style: { marginBottom: "14px" } });
+    const card = h("div", { class: "card", style: { marginBottom: "14px" } });
     const nOn = connected().length;
     const picked = list.filter((C) => KP.pick.has(C.cid));
-    card2.appendChild(h(
+    card.appendChild(h(
       "div",
       { class: "row", style: { marginBottom: "8px" } },
       h("h3", { style: { margin: "0" } }, icon("station"), "Zentralen"),
@@ -13446,8 +13441,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       nOn ? btn("Alle trennen", "close", disconnectAll) : null
     ));
     if (!list.length) {
-      card2.appendChild(emptyState("folder", "Keine Sicherung geladen", "Lade die Datensicherungen deiner Zentralen – die IP-Adressen stehen darin. Oder unten eine IP direkt eingeben (nur Explorer)."));
-      return card2;
+      card.appendChild(emptyState("folder", "Keine Sicherung geladen", "Lade die Datensicherungen deiner Zentralen – die IP-Adressen stehen darin. Oder unten eine IP direkt eingeben (nur Explorer)."));
+      return card;
     }
     const allBox = h("input", {
       type: "checkbox",
@@ -13495,13 +13490,13 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         }, "sm"))
       );
     });
-    card2.appendChild(h("div", { class: "grid-wrap", style: { maxHeight: "40vh" } }, h(
+    card.appendChild(h("div", { class: "grid-wrap", style: { maxHeight: "40vh" } }, h(
       "table",
       { class: "grid card-t kp-list" },
       h("thead", null, h("tr", null, h("th", null, allBox), h("th", null, "Sicherung"), h("th", null, "Zentrale"), h("th", null, "IP-Adresse"), h("th", null, "Status"), h("th", null, ""))),
       h("tbody", null, rows)
     )));
-    return card2;
+    return card;
   }
   function softLayout() {
     const a = document.activeElement, root = KP._root;
@@ -14376,7 +14371,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     S.log = [];
     S.prog = { text: "Verbinde …", done: 0, total: 0 };
     S.ac = new AbortController();
-    addLog("Start (Werkbank 0.11.1, " + (S.demo ? "Demo" : "Port " + (S.portIdx + 1)) + ")");
+    addLog("Start (Werkbank 0.12.0, " + (S.demo ? "Demo" : "Port " + (S.portIdx + 1)) + ")");
     try {
       paint2();
     } catch (e) {
@@ -14554,8 +14549,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     ));
   }
   function settingsCard() {
-    const card2 = h("div", { class: "card" }, h("h3", null, icon("cpu"), "Verbindung"));
-    if (!serialSupported()) card2.appendChild(h(
+    const card = h("div", { class: "card" }, h("h3", null, icon("cpu"), "Verbindung"));
+    if (!serialSupported()) card.appendChild(h(
       "div",
       { class: "infobar warn", style: { marginBottom: "10px" } },
       h("span", { class: "i" }, icon("alert")),
@@ -14595,7 +14590,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       paint2();
     });
     for (const l of [defs, demo]) l.querySelector("input").disabled = dis;
-    card2.appendChild(h(
+    card.appendChild(h(
       "div",
       { class: "fields" },
       h("label", null, "COM-Port"),
@@ -14611,7 +14606,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     go2.disabled = dis || !S.demo && (!serialSupported() || !S.ports.length);
     const ab = btn("Abbrechen", "stop", stop);
     ab.disabled = !dis;
-    card2.appendChild(h(
+    card.appendChild(h(
       "div",
       { class: "row", style: { marginTop: "14px" } },
       go2,
@@ -14619,7 +14614,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       h("span", { class: "muted small" }, "Nur Lesebefehle. Anschluss DDC3200: Klemme 58 → Pin 2, 59 → Pin 3, 60 → Pin 5 (9-polig).")
     ));
     const mk = makroCount();
-    card2.appendChild(h(
+    card.appendChild(h(
       "div",
       { class: "row muted small", style: { marginTop: "10px" } },
       mk ? "Vorlagen der Schnellparametrierung: " + mk + " geladen – ergänzen Namen und Arten bei Sicherungen ohne Definitionen." : "Tipp: Ordner „makro.sp“ aus PS4000 (system\\makro.sp, auch als ZIP) einmal in die Werkbank ziehen – dann haben auch Sicherungen ohne Definitionen Namen und Arten.",
@@ -14628,22 +14623,22 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         paint2();
       }, "sm") : null
     ));
-    card2.appendChild(h(
+    card.appendChild(h(
       "div",
       { class: "row muted small", style: { marginTop: "6px" } },
       "Vorhandene Sicherung (.p90/.EZR/.PRO) für SPEnterprise umwandeln:",
       btn("→ .wwf …", "swap", () => convertFile("wwf"), "sm"),
       btn("→ .PRO …", "swap", () => convertFile("pro"), "sm")
     ));
-    return card2;
+    return card;
   }
   function resultCard() {
-    const card2 = h("div", { class: "card" }, h("h3", null, icon("list"), "Ablauf"));
-    card2.appendChild(progressBox());
-    if (S.err) card2.appendChild(h("div", { class: "infobar err", style: { margin: "10px 0" } }, h("span", { class: "i" }, icon("error")), h("div", null, S.err)));
+    const card = h("div", { class: "card" }, h("h3", null, icon("list"), "Ablauf"));
+    card.appendChild(progressBox());
+    if (S.err) card.appendChild(h("div", { class: "infobar err", style: { margin: "10px 0" } }, h("span", { class: "i" }, icon("error")), h("div", null, S.err)));
     if (S.file && !S.running) {
       const r = S.result || { devices: [] };
-      card2.appendChild(h(
+      card.appendChild(h(
         "div",
         { class: "row", style: { margin: "10px 0" } },
         btn("In der Werkbank öffnen", "jump", openInWerkbank, "accent"),
@@ -14653,13 +14648,13 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         h("span", { class: "muted small" }, (S.file.saved ? "Gespeichert im Download-Ordner als „" + S.file.name + "“. " : "") + r.devices.length + " Geräte" + (r.failed ? ", " + r.failed + " mit Fehler" : "") + (r.aborted ? " – abgebrochen, Datei ist unvollständig" : ""))
       ));
     }
-    card2.appendChild(deviceList());
+    card.appendChild(deviceList());
     const lg = h("div", { class: "p90-log mono small" }, S.log.map(logLine));
-    card2.appendChild(h("details", { style: { marginTop: "10px" }, open: S.running || null }, h("summary", { class: "muted small" }, "Telegramme (letzte " + MAX_LOG + ")"), lg));
+    card.appendChild(h("details", { style: { marginTop: "10px" }, open: S.running || null }, h("summary", { class: "muted small" }, "Telegramme (letzte " + MAX_LOG + ")"), lg));
     setTimeout(() => {
       lg.scrollTop = lg.scrollHeight;
     }, 0);
-    return card2;
+    return card;
   }
   function paint2() {
     const root = S._root;
@@ -14698,28 +14693,28 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   init_util();
   init_shell();
   var import_netz_deutung = __toESM(require_netz_deutung(), 1);
-  var { fmtSpeed, linkDeutung, einschaetzung } = import_netz_deutung.default;
+  var { fmtSpeed, einschaetzung } = import_netz_deutung.default;
   var S2 = {
     health: "unknown",
     demo: store.get("netzDemo", false),
     lokal: location.protocol !== "file:",
     liste: null,
-    vorher: [],
     sel: store.get("netzAdapter", ""),
     busy: {},
     err: "",
+    gw: null,
+    internet: null,
+    geprueft: "",
+    scan: null,
+    ports: {},
+    ping: null,
+    trace: null,
     beob: false,
     verlauf: [],
     wechsel: 0,
     last: null,
     timer: null,
-    internet: null,
-    lauschen: null,
-    scan: null,
-    ports: {},
-    ping: null,
-    trace: null,
-    form: { ip: "", maske: "24", gateway: "", dns: "", bereich: "", ziel: "", anzahl: "10", sek: "65" },
+    form: { bereich: "", ziel: "", anzahl: "10" },
     _root: null,
     el: {}
   };
@@ -14742,8 +14737,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       clearTimeout(t);
     }
   }
-  var cur = () => S2.liste && S2.liste.adapter.find((a) => a.name === S2.sel) || null;
-  var eigeneIp = (a) => a && a.ipv4.find((x) => x.herkunft !== "apipa") || a && a.ipv4[0] || null;
+  var lanKarten = () => S2.liste ? S2.liste.adapter.filter((a) => a.typ === "ethernet") : [];
+  var cur = () => lanKarten().find((a) => a.name === S2.sel) || null;
+  var echteIp = (a) => a && a.ipv4.find((x) => x.herkunft !== "apipa") || null;
   async function busy(key, fn) {
     if (S2.busy[key]) return;
     S2.busy[key] = true;
@@ -14755,40 +14751,83 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       paintAll();
     }
   }
+  var netzVon = (ip, prefix) => {
+    const p = Math.max(prefix || 24, 22);
+    const n = ip.split(".").map(Number);
+    const v = (n[0] << 24 >>> 0) + (n[1] << 16) + (n[2] << 8) + n[3];
+    const m = 4294967295 << 32 - p >>> 0;
+    const b = (v & m) >>> 0;
+    return [b >>> 24, b >>> 16 & 255, b >>> 8 & 255, b & 255].join(".") + "/" + p;
+  };
   async function laden() {
     const r = await nf("adapter", void 0, 6e4);
     if (!r.ok) {
-      S2.err = r.err === "unbekannte Route" ? "Die laufende DDC-Werkbank.exe ist noch die alte Version (ohne Netzwerk-Scanner). Bitte das Konsolenfenster der .exe schließen, die neue DDC-Werkbank.exe aus der ZIP (Version 0.11 oder neuer) in den Werkbank-Ordner kopieren und starten." : r.err || "Netzwerkkarten nicht lesbar.";
+      S2.err = r.err === "unbekannte Route" ? "Die laufende DDC-Werkbank.exe ist noch die alte Version (ohne Netzwerk-Teil). Bitte das Konsolenfenster der .exe schließen, die neue DDC-Werkbank.exe aus der ZIP (Version 0.11 oder neuer) in den Werkbank-Ordner kopieren und starten." : r.err || "Netzwerkkarten nicht lesbar.";
       S2.liste = null;
       return;
     }
     S2.err = "";
     S2.liste = r;
-    S2.vorher = r.vorher || [];
-    r.adapter.sort((a2, b) => (a2.typ === "ethernet" ? 0 : 1) - (b.typ === "ethernet" ? 0 : 1) || (b.link ? 1 : 0) - (a2.link ? 1 : 0));
-    if (!cur()) S2.sel = (r.adapter.find((a2) => a2.typ === "ethernet") || r.adapter[0] || {}).name || "";
-    const a = cur(), ip = eigeneIp(a);
-    if (ip && !S2.form.bereich) S2.form.bereich = netzVon(ip.ip, ip.prefix);
+    const lan = lanKarten().sort((a, b) => (b.link ? 1 : 0) - (a.link ? 1 : 0));
+    if (!cur()) S2.sel = (lan[0] || {}).name || "";
+    const ip = echteIp(cur());
+    S2.form.bereich = ip ? netzVon(ip.ip, ip.prefix) : "";
   }
-  var netzVon = (ip, prefix) => {
-    const p = Math.max(prefix || 24, 22);
-    const n = ip.split(".").map(Number);
-    const v = (n[0] << 24 >>> 0) + (n[1] << 16) + (n[2] << 8) + n[3];
-    const m = p === 0 ? 0 : 4294967295 << 32 - p >>> 0;
-    const b = (v & m) >>> 0;
-    return [b >>> 24, b >>> 16 & 255, b >>> 8 & 255, b & 255].join(".") + "/" + p;
-  };
-  function maskeZuPrefix(t) {
-    t = String(t || "").trim().replace(/^\//, "");
-    if (/^\d{1,2}$/.test(t)) return +t;
-    const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(t);
-    if (!m) return NaN;
-    let v = (+m[1] << 24 >>> 0) + (+m[2] << 16) + (+m[3] << 8) + +m[4], p = 0;
-    while (v & 2147483648) {
-      p++;
-      v = v << 1 >>> 0;
+  async function pruefen() {
+    await busy("pruefen", async () => {
+      S2.gw = null;
+      S2.internet = null;
+      S2.scan = null;
+      S2.ports = {};
+      await laden();
+      const a = cur();
+      if (a && a.link) {
+        const ip = echteIp(a);
+        const [gw, inet] = await Promise.all([
+          ip && a.gateway ? nf("ping", { ziel: a.gateway, anzahl: 3, quelle: ip.ip }, 3e4) : null,
+          ip ? nf("internet", void 0, 15e3) : { ok: true, internet: false, dns: false }
+        ]);
+        S2.gw = gw;
+        S2.internet = inet;
+      }
+      S2.geprueft = (/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE", { hour12: false });
+      layout2();
+    });
+  }
+  async function suchen() {
+    const ip = echteIp(cur());
+    const nurBacnet = !ip;
+    const bereich = S2.form.bereich.trim();
+    if (!nurBacnet && !bereich) {
+      toast("Bitte einen Bereich eingeben, z. B. 192.168.24.0/24.", "warn");
+      return;
     }
-    return p;
+    await busy("scan", async () => {
+      S2.scan = { laeuft: true, nurBacnet };
+      S2.ports = {};
+      paint3("geraete");
+      S2.scan = Object.assign(await nf("scan", { bereich, quelle: ip ? ip.ip : "", prefix: ip ? ip.prefix : 24, nurBacnet }, 3e5), { nurBacnet });
+      paint3("ergebnis");
+    });
+  }
+  async function portsVon(ipx) {
+    const ip = echteIp(cur());
+    S2.ports[ipx] = { laeuft: true };
+    paint3("geraete");
+    S2.ports[ipx] = await nf("ports", { ip: ipx, quelle: ip ? ip.ip : "" }, 6e4);
+    paint3("geraete");
+  }
+  async function pingen(trace) {
+    const ziel = S2.form.ziel.trim();
+    if (!ziel) {
+      toast("Bitte Ziel (IP oder Name) eingeben.", "warn");
+      return;
+    }
+    const ip = echteIp(cur());
+    await busy(trace ? "trace" : "ping", async () => {
+      if (trace) S2.trace = await nf("trace", { ziel }, 12e4);
+      else S2.ping = await nf("ping", { ziel, anzahl: S2.form.anzahl, quelle: ip ? ip.ip : "" }, 9e4);
+    });
   }
   function beobachten(an) {
     S2.beob = an;
@@ -14799,7 +14838,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       S2.last = null;
       tick2();
     }
-    paint3("link");
+    paint3("werkzeuge");
   }
   async function tick2() {
     if (!S2.beob || !document.body.contains(S2._root)) {
@@ -14821,103 +14860,63 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       if (!S2.last) S2.verlauf.unshift({ t, text: "Start: " + key });
       S2.verlauf = S2.verlauf.slice(0, 60);
       S2.last = { key, fe };
-      Object.assign(a, { link: r.link, speed: r.speed, duplex: r.duplex, fehler: r.fehler });
     }
-    paint3("link");
+    paint3("werkzeuge");
     if (S2.beob) S2.timer = setTimeout(tick2, 3e3);
   }
-  async function ipAktion(modus) {
-    const a = cur();
-    if (!a) return;
-    const f = S2.form, body = { name: a.name, modus };
-    let frage = "";
-    if (modus === "dhcp") frage = "Netzwerkkarte „" + a.name + "“ auf DHCP (automatisch) umstellen?";
-    else if (modus === "zurueck") frage = "Netzwerkkarte „" + a.name + "“ auf den Zustand vor der ersten Änderung zurückstellen?";
-    else if (modus === "zusatz-weg") {
-      body.ip = f._weg;
-      frage = "Zusätzliche IP " + f._weg + " entfernen?";
-    } else {
-      body.ip = f.ip.trim();
-      body.prefix = maskeZuPrefix(f.maske);
-      body.gateway = f.gateway.trim();
-      body.dns = f.dns.trim();
-      if (!body.ip) {
-        toast("Bitte eine IP-Adresse eingeben.", "warn");
-        return;
-      }
-      if (!(body.prefix >= 8 && body.prefix <= 30)) {
-        toast("Subnetzmaske nicht verstanden (z. B. 24 oder 255.255.255.0).", "warn");
-        return;
-      }
-      frage = modus === "fest" ? "Feste IP " + body.ip + "/" + body.prefix + (body.gateway ? ", Gateway " + body.gateway : "") + " an „" + a.name + "“ setzen?\nDie bisherigen Adressen dieser Karte werden ersetzt." : "Zusätzliche IP " + body.ip + "/" + body.prefix + " an „" + a.name + "“ hinzufügen? Die bisherige bleibt.";
+  function ergebnisZeilen(a) {
+    const Z = [];
+    const z = (sev, label, wert, text) => Z.push({ sev, label, wert, text });
+    if (!a.link) {
+      z(
+        "err",
+        "Kabel / Link",
+        "Kein Link – die Dose ist „blind“",
+        "Keine Gegenstelle. Dose nicht auf einen Switch gepatcht, Switch/Port aus, Kabel ab oder Adern 1/2 bzw. 3/6 (orange, grün) unterbrochen/vertauscht. Gegenprobe: Kabel direkt an einen bekannten Switch-Port."
+      );
+      return Z;
     }
-    if (!S2.demo) frage += "\n\nWindows fragt gleich nach Adminrechten. Der Zustand vor der ersten Änderung wird gemerkt („Zurück auf vorher“).";
-    if (!confirm(frage)) return;
-    await busy("ip", async () => {
-      const r = await nf("ip", body, 12e4);
-      if (!r.ok) {
-        toast(r.err || "Fehlgeschlagen.", "err", 9e3);
-        return;
-      }
-      toast(modus === "dhcp" ? "Auf DHCP umgestellt. Windows braucht ein paar Sekunden für die Adresse." : "Gespeichert.", "ok");
-      await new Promise((res) => setTimeout(res, S2.demo ? 0 : 2500));
-      await laden();
-    });
-  }
-  async function internetPruefen() {
-    await busy("internet", async () => {
-      S2.internet = await nf("internet", void 0, 15e3);
-    });
-  }
-  async function lauschen() {
-    const a = cur();
-    if (!a) return;
-    const sek = Math.min(Math.max(parseInt(S2.form.sek, 10) || 65, 10), 180);
-    if (!S2.demo && !confirm("Jetzt " + sek + " Sekunden an „" + a.name + "“ mithören?\n\nDafür startet Windows den eingebauten Mitschnitt (pktmon) – das braucht Adminrechte (Abfrage kommt gleich). Es wird nur zugehört, nichts gesendet.")) return;
-    await busy("lauschen", async () => {
-      S2.lauschen = { laeuft: true, start: Date.now(), sek };
-      paint3("lauschen");
-      const r = await nf("lauschen", { name: a.name, sekunden: sek }, (sek + 150) * 1e3);
-      S2.lauschen = r;
-    });
-  }
-  async function suchen() {
-    const a = cur(), ip = eigeneIp(a);
-    const bereich = S2.form.bereich.trim();
-    if (!bereich) {
-      toast("Bitte einen Bereich eingeben, z. B. 192.168.24.0/24.", "warn");
-      return;
+    z("ok", "Kabel / Link", "Link da", "");
+    const s2 = a.speed || 0, max = a.maxSpeed || 0;
+    const sp = (s2 ? fmtSpeed(s2) : "?") + (a.duplex ? " " + a.duplex + "duplex" : "");
+    if (a.duplex === "halb") z("warn", "Geschwindigkeit", sp, "Halbduplex: alter Hub, fest eingestellte Gegenstelle oder gestörte Leitung.");
+    else if (s2 && s2 < 1e9 && max >= 1e9 && !a.speedFest)
+      z(
+        "warn",
+        "Geschwindigkeit",
+        sp + " (Karte kann " + fmtSpeed(max) + ")",
+        s2 <= 1e7 ? "Sehr langsam: altes Gerät gegenüber oder stark gestörte Leitung." : "Entweder kann die Gegenstelle nur 100 Mbit/s (viele Zentralen und Kleinswitches – dann ok), oder die Paare 4/5 und 7/8 (blau, braun) sind unterbrochen. An einem Gigabit-Switch deutet das auf einen Kabelfehler."
+      );
+    else z("ok", "Geschwindigkeit", sp, s2 >= 1e9 ? "Alle 8 Adern arbeiten." : a.speedFest ? "An der Karte fest eingestellt: " + a.speedFest : "");
+    const fe = (a.fehler.rx || 0) + (a.fehler.tx || 0);
+    if (fe) z("warn", "Fehlerhafte Pakete", String(fe), "Beschädigte Pakete: aufgesplittete Adernpaare, schlechte Auflegung, Knick, Störquelle (z. B. FU-Leitung daneben).");
+    const ip = echteIp(a), apipa = a.ipv4.find((x) => x.herkunft === "apipa"), doppelt = a.ipv4.find((x) => x.doppelt);
+    if (doppelt) z("err", "Adresse", doppelt.ip + " doppelt im Netz", "Windows meldet einen IP-Konflikt.");
+    else if (ip) z("ok", "Adresse", ip.ip + "/" + ip.prefix + (ip.herkunft === "dhcp" ? " per DHCP" : " (fest)"), a.dhcp && a.dhcpServer ? "Vom DHCP-Server " + a.dhcpServer + (a.domain ? ", Domäne „" + a.domain + "“" : "") : "");
+    else if (apipa && a.dhcp) z(
+      "warn",
+      "Adresse",
+      "Kein DHCP – nur Notadresse " + apipa.ip,
+      "Hier verteilt niemand Adressen: typisch für Anlagennetze mit festen IPs – oder der Port ist gesperrt (802.1X, falsches VLAN). „BACnet-Zentralen suchen“ findet Zentralen trotzdem."
+    );
+    else z("warn", "Adresse", "keine IPv4-Adresse", "");
+    if (ip) {
+      if (!a.gateway) z("info", "Gateway", "keins", "Abgeschlossenes Netz ohne Router.");
+      else if (S2.gw && S2.gw.ok && S2.gw.empfangen) z(S2.gw.verlust ? "warn" : "ok", "Gateway", a.gateway + " antwortet" + (S2.gw.mittel != null ? " (" + String(S2.gw.mittel).replace(".", ",") + " ms)" : ""), S2.gw.verlust ? S2.gw.verlust + " % Verlust" : "");
+      else if (S2.gw) z("warn", "Gateway", a.gateway + " antwortet nicht", "Kann am Router liegen (Ping gesperrt) – oder der Port lässt nichts durch.");
+      if (S2.internet) z("info", "Internet", S2.internet.internet ? "erreichbar" : S2.internet.dns ? "Namen ja, Internet nein" : "nicht erreichbar", "");
     }
-    await busy("scan", async () => {
-      S2.scan = { laeuft: true };
-      S2.ports = {};
-      paint3("scan");
-      S2.scan = await nf("scan", { bereich, quelle: ip ? ip.ip : "", prefix: ip ? ip.prefix : 24 }, 3e5);
-    });
-  }
-  async function portsVon(ipx) {
-    const a = cur(), ip = eigeneIp(a);
-    S2.ports[ipx] = { laeuft: true };
-    paint3("scan");
-    S2.ports[ipx] = await nf("ports", { ip: ipx, quelle: ip ? ip.ip : "" }, 6e4);
-    paint3("scan");
-  }
-  async function pingen(trace) {
-    const ziel = S2.form.ziel.trim();
-    if (!ziel) {
-      toast("Bitte Ziel (IP oder Name) eingeben.", "warn");
-      return;
+    if (a.dot1x && a.dot1x.aktiv) z(a.dot1x.fehlgeschlagen ? "err" : "info", "Netzwerk-Anmeldung", "802.1X " + (a.dot1x.text || "aktiv"), a.dot1x.fehlgeschlagen ? "Anmeldung fehlgeschlagen – Port bleibt gesperrt." : "");
+    const e = einschaetzung(a, { internet: S2.internet && S2.internet.internet, geraete: S2.scan && S2.scan.ok ? S2.scan.geraete : null });
+    const T = { gruen: ["ok", "Anlagennetz – Suche unbedenklich"], gelb: ["warn", "Könnte Büro-/Firmennetz sein – vorsichtig"], rot: ["err", "Firmen-/Kundennetz – nur mit Freigabe der IT suchen"] }[e.stufe];
+    if (T) {
+      const warum = e.gruende.filter((g) => g.sev === "warn" || g.sev === "err").map((g) => g.text);
+      z(T[0], "Darf ich suchen?", T[1], warum.join(" ") || (e.gruende.find((g) => g.sev === "ok") || {}).text || "");
     }
-    const a = cur(), ip = eigeneIp(a);
-    await busy(trace ? "trace" : "ping", async () => {
-      if (trace) S2.trace = await nf("trace", { ziel }, 12e4);
-      else S2.ping = await nf("ping", { ziel, anzahl: S2.form.anzahl, quelle: ip && ip.herkunft !== "apipa" ? ip.ip : "" }, 9e4);
-    });
+    return Z;
   }
   var spin = () => h("span", { class: "spin" });
-  var kv = (pairs) => h("dl", { class: "kv" }, pairs.filter(Boolean).flatMap(([k, v, cls]) => [h("dt", null, k), h("dd", { class: cls || "" }, v == null || v === "" ? "—" : v)]));
   var SEVI = { ok: "check", warn: "alert", err: "error", info: "info" };
-  var hinweis = (x) => h("div", { class: "nw-hint " + x.sev }, icon(SEVI[x.sev] || "info"), h("div", null, x.titel ? h("b", null, x.titel) : null, x.titel && x.text ? " – " : null, x.text || ""));
   function inp(key, ph, w, onEnter) {
     return h("input", { class: "in", style: { width: w || "150px" }, placeholder: ph, value: S2.form[key], oninput: (e) => {
       S2.form[key] = e.target.value;
@@ -14925,281 +14924,127 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       if (e.key === "Enter" && onEnter) onEnter();
     } });
   }
-  var card = (key, titel, ico, extra) => h("div", { class: "card nw-card", "data-k": key }, h("h3", null, icon(ico), titel, h("span", { class: "grow" }), extra || null), h("div", { class: "nw-body" }));
+  var zeile = (sev, label, wert, text) => h(
+    "div",
+    { class: "nw-check " + sev },
+    h("span", { class: "nw-ic" }, icon(SEVI[sev])),
+    h("span", { class: "nw-lab" }, label),
+    h("span", { class: "nw-val" }, wert, text ? h("span", { class: "nw-txt" }, text) : null)
+  );
   var RENDER2 = {
-    link(body) {
+    ergebnis(body) {
       const a = cur();
       if (!a) return;
-      const st = !a.link ? ["err", a.deaktiviert ? "Karte deaktiviert" : "Kein Link"] : ["ok", a.speed ? "Link " + fmtSpeed(a.speed) : "Link"];
-      body.appendChild(h("div", { class: "nw-big " + st[0] }, h("span", { class: "nw-dot" }), st[1], a.link && a.duplex ? h("span", { class: "muted" }, " · " + a.duplex + "duplex") : null));
-      body.appendChild(kv([
-        ["Karte", a.beschreibung],
-        ["MAC", a.mac],
-        ["Kann maximal", a.maxSpeed ? fmtSpeed(a.maxSpeed) : "unbekannt"],
-        ["Fehlerhafte Pakete", String((a.fehler.rx || 0) + (a.fehler.tx || 0)) + (a.fehler.rxDrop ? "  (" + a.fehler.rxDrop + " verworfen)" : ""), (a.fehler.rx || 0) + (a.fehler.tx || 0) ? "warn" : ""]
-      ]));
-      const box = h("div", { class: "nw-hints" });
-      for (const x of linkDeutung(a, { wechsel: S2.wechsel })) box.appendChild(hinweis(x));
+      const box = h("div", { class: "nw-checks" });
+      for (const z of ergebnisZeilen(a)) box.appendChild(zeile(z.sev, z.label, z.wert, z.text));
       body.appendChild(box);
-      body.appendChild(h(
-        "div",
-        { class: "row", style: { marginTop: "10px" } },
-        chk("Link beobachten (alle 3 s) – dabei am Kabel/Stecker wackeln", S2.beob, (v) => beobachten(v)),
-        S2.beob ? h("span", { class: "muted small" }, S2.wechsel + " Wechsel") : null
-      ));
-      if (S2.verlauf.length) body.appendChild(h("div", { class: "nw-log" }, S2.verlauf.map((l) => h("div", { class: l.cls || "" }, h("span", { class: "muted" }, l.t + " "), l.text))));
     },
-    ip(body) {
+    geraete(body) {
       const a = cur();
       if (!a) return;
-      const apipa = a.ipv4.some((x) => x.herkunft === "apipa");
-      const doppelt = a.ipv4.filter((x) => x.doppelt);
-      const ips = a.ipv4.length ? a.ipv4.map((x) => h(
-        "div",
-        null,
-        h("b", { class: "mono" }, x.ip + "/" + x.prefix),
-        " ",
-        h("span", { class: "badge soft" }, { dhcp: "per DHCP", manuell: "fest", apipa: "Notadresse (APIPA)" }[x.herkunft] || x.herkunft),
-        x.doppelt ? h("span", { class: "badge err" }, "doppelt im Netz!") : null,
-        x.herkunft === "manuell" && a.ipv4.filter((y) => y.herkunft === "manuell").length > 1 ? h("a", { class: "klink small", style: { marginLeft: "6px" }, onclick: () => {
-          S2.form._weg = x.ip;
-          ipAktion("zusatz-weg");
-        } }, " entfernen") : null
-      )) : "keine";
-      body.appendChild(kv([
-        ["DHCP", a.dhcp ? "an (automatisch)" : "aus (feste IP)"],
-        ["IP-Adresse", ips],
-        ["Gateway", a.gateway],
-        ["DNS", a.dns.join(", ")],
-        a.dhcp ? ["DHCP-Server", a.dhcpServer] : null,
-        a.dhcp && a.leaseBis ? ["Gültig bis", a.leaseBis] : null,
-        a.domain ? ["DNS-Domäne", a.domain] : null,
-        a.profil ? ["Windows-Netzwerk", a.profil.name + " (" + ({ DomainAuthenticated: "Firmendomäne", Private: "privat", Public: "öffentlich" }[a.profil.kategorie] || a.profil.kategorie) + ")"] : null,
-        ["802.1X", a.dot1x ? a.dot1x.aktiv ? "aktiv: " + a.dot1x.text : a.dot1x.text || "nicht aktiv" : "—"]
-      ]));
-      const box = h("div", { class: "nw-hints" });
-      if (a.link && a.dhcp && apipa) box.appendChild(hinweis({ sev: "warn", titel: "Kein DHCP-Server antwortet", text: "Windows hat sich eine Notadresse (169.254.x.x) gegeben. Hier gibt es entweder keinen DHCP-Server (typisch für Anlagennetze mit festen IPs), oder der Port ist gesperrt (802.1X, falsches VLAN, Port-Security). Tipp: „Lauschen“ zeigt, welche Netze hier sprechen." }));
-      if (a.link && a.dhcp && !apipa && a.dhcpServer) box.appendChild(hinweis({ sev: "ok", titel: "DHCP funktioniert", text: "Adresse vom DHCP-Server " + a.dhcpServer + " erhalten." }));
-      if (doppelt.length) box.appendChild(hinweis({ sev: "err", titel: "IP-Konflikt", text: "Windows meldet " + doppelt.map((x) => x.ip).join(", ") + " als bereits im Netz vorhanden. Andere Adresse wählen!" }));
-      if (a.dot1x && a.dot1x.fehlgeschlagen) box.appendChild(hinweis({ sev: "err", titel: "802.1X-Anmeldung fehlgeschlagen", text: "Der Switch verlangt eine Netzwerk-Anmeldung, die nicht geklappt hat – der Port bleibt gesperrt." }));
-      if (box.childNodes.length) body.appendChild(box);
-      const f = h(
-        "div",
-        { class: "nw-form" },
-        h(
-          "div",
-          { class: "row" },
-          h("span", { class: "muted nw-lbl" }, "IP"),
-          inp("ip", "z. B. 192.168.24.250", "150px"),
-          h("span", { class: "muted" }, "Maske"),
-          inp("maske", "24 / 255.255.255.0", "120px"),
-          h("span", { class: "muted" }, "Gateway"),
-          inp("gateway", "optional", "130px"),
-          h("span", { class: "muted" }, "DNS"),
-          inp("dns", "optional", "110px")
-        ),
-        h(
-          "div",
-          { class: "row" },
-          btn("Feste IP setzen", "pin", () => ipAktion("fest"), "accent"),
-          btn("Zusätzliche IP", "plus", () => ipAktion("zusatz"), "", "Zweite Adresse dazu – die bisherige bleibt (geht nur bei fester IP)"),
-          btn("DHCP an", "swap", () => ipAktion("dhcp")),
-          S2.vorher.includes(a.name) ? btn("Zurück auf vorher", "left", () => ipAktion("zurueck"), "", "Zustand vor der ersten Änderung durch die Werkbank") : null,
-          S2.busy.ip ? spin() : null,
-          h("span", { class: "muted small" }, S2.demo ? "Vorführung: es wird nichts geändert." : "Ändern braucht Adminrechte (Windows fragt).")
-        )
-      );
-      body.appendChild(f);
-    },
-    ampel(body) {
-      const a = cur();
-      if (!a) return;
-      const e = einschaetzung(a, { internet: S2.internet && S2.internet.internet, lauschen: S2.lauschen && S2.lauschen.ok ? S2.lauschen : null });
-      const txt = { gruen: "Sieht nach Anlagennetz aus – Suchlauf unbedenklich", gelb: "Vorsicht – könnte ein Büro-/Firmennetz sein", rot: "Firmen-/Kundennetz – nur mit Freigabe der IT scannen", grau: "Noch keine Aussage" }[e.stufe];
-      body.appendChild(h("div", { class: "nw-ampel " + e.stufe }, h("span", { class: "nw-dot" }), txt));
-      const box = h("div", { class: "nw-hints" });
-      for (const g of e.gruende) box.appendChild(hinweis(g));
-      body.appendChild(box);
-      body.appendChild(h(
-        "div",
-        { class: "row", style: { marginTop: "8px" } },
-        btn(S2.busy.internet ? "Prüfe …" : "Internet erreichbar?", "search", internetPruefen),
-        S2.internet ? h("span", { class: "small " + (S2.internet.internet ? "" : "muted") }, S2.internet.internet ? "Ja – Internet erreichbar." : S2.internet.dns ? "Namen auflösbar, aber kein Internet." : "Nein – kein Internet.") : null,
-        h("span", { class: "muted small" }, "Genauer wird es nach „Lauschen“.")
-      ));
-    },
-    lauschen(body) {
-      const a = cur();
-      if (!a) return;
-      const L = S2.lauschen;
-      body.appendChild(h(
-        "div",
-        { class: "row" },
-        btn(S2.busy.lauschen ? "Lausche …" : "Lauschen", "eye", lauschen, S2.busy.lauschen ? "" : "accent"),
-        h("span", { class: "muted" }, "Dauer"),
-        inp("sek", "65", "60px"),
-        h("span", { class: "muted" }, "s"),
-        h("span", { class: "muted small grow" }, "Nur zuhören, nichts senden: Switch und Port (LLDP/CDP), VLAN, DHCP-Server, wer in welchem Netz spricht. Switches senden LLDP alle 30 s, CDP alle 60 s – daher gut 1 Minute. Braucht Adminrechte.")
-      ));
-      if (!L) return;
-      if (L.laeuft) {
-        const rest = Math.max(0, L.sek - Math.round((Date.now() - L.start) / 1e3));
-        body.appendChild(h("div", { class: "row", style: { marginTop: "10px" } }, spin(), rest > 0 ? "Höre mit … noch etwa " + rest + " s" : "Werte aus …"));
-        setTimeout(() => {
-          if (S2.lauschen && S2.lauschen.laeuft) paint3("lauschen");
-        }, 1e3);
+      const ip = echteIp(a);
+      if (!a.link) {
+        body.appendChild(h("div", { class: "muted small" }, "Ohne Link gibt es nichts zu suchen."));
         return;
       }
-      if (!L.ok) {
-        body.appendChild(h("div", { class: "infobar err", style: { marginTop: "10px" } }, icon("error"), h("div", null, L.err)));
-        return;
-      }
-      const box = h("div", { class: "nw-hints", style: { marginTop: "10px" } });
-      if (!L.fremd) box.appendChild(hinweis({ sev: "err", titel: "Nichts gehört", text: "In " + L.sekunden + " s kam kein einziges Paket von einem anderen Gerät. Der Port ist tot oder gesperrt (abgeschaltet, kein VLAN, 802.1X, Port-Security) – oder die Dose ist nur ein Ende ohne Gegenstelle." }));
-      else box.appendChild(hinweis({ sev: "ok", titel: L.fremd + " Pakete von " + L.quellen + " Gerät(en) gehört", text: "Am Port ist Leben." }));
-      if (L.zuordnungUnsicher) box.appendChild(hinweis({ sev: "info", titel: "Hinweis", text: "Der Mitschnitt ließ sich nicht sicher dieser Karte zuordnen – evtl. ist WLAN mit drin. Für ein klares Bild WLAN kurz ausschalten." }));
-      body.appendChild(box);
-      const sw = [].concat(L.lldp || [], L.cdp || []);
-      if (sw.length) {
-        body.appendChild(h("h4", null, "Switch an dieser Dose"));
-        for (const s2 of sw) body.appendChild(kv([
-          ["Gerät", (s2.name || s2.chassis || "?") + "  (" + s2.art + ")"],
-          s2.port ? ["Port", s2.port + (s2.portBeschreibung ? " – " + s2.portBeschreibung : "")] : null,
-          s2.vlan != null ? ["VLAN (untagged)", String(s2.vlan)] : null,
-          s2.vlanVoice ? ["Voice-VLAN", String(s2.vlanVoice)] : null,
-          s2.phy ? ["Switch-Port", s2.phy + (s2.autoneg ? ", Autoneg " + s2.autoneg : "")] : null,
-          s2.duplex ? ["Duplex (Switch)", s2.duplex] : null,
-          s2.verwaltung ? ["Verwaltungs-IP", s2.verwaltung] : null,
-          s2.plattform || s2.beschreibung ? ["Modell/Software", s2.plattform || s2.beschreibung] : null,
-          s2.faehigkeiten ? ["Kann", s2.faehigkeiten] : null
-        ]));
-      } else if (L.stp) body.appendChild(h("div", { class: "small", style: { margin: "8px 0" } }, "Ein Switch mit Spanning-Tree (" + L.stp.version + ") ist da, sendet aber kein LLDP/CDP. Root-Bridge " + L.stp.root + "."));
-      else if (L.fremd) body.appendChild(h("div", { class: "small muted", style: { margin: "8px 0" } }, "Kein LLDP/CDP/STP gehört – vermutlich ein einfacher (nicht verwalteter) Switch oder direkt ein Gerät."));
-      if (L.vlans && L.vlans.length) body.appendChild(hinweis({ sev: "warn", titel: "Getaggte VLANs am Port", text: L.vlans.map((v) => "VLAN " + v.id + " (" + v.pakete + ")").join(", ") + " – das ist eher ein Trunk/Uplink." }));
-      if (L.dhcp && L.dhcp.length) for (const d of L.dhcp) body.appendChild(hinweis({ sev: "info", titel: "DHCP-Server " + d.server, text: "bot " + d.angebot + (d.maske ? " / " + d.maske : "") + (d.gateway ? ", Gateway " + d.gateway : "") + (d.domain ? ", Domäne " + d.domain : "") }));
-      if (L.netze && L.netze.length) {
-        body.appendChild(h("h4", null, "Netze, die hier sprechen"));
-        body.appendChild(h("div", { class: "nw-netze" }, L.netze.slice(0, 6).map((n) => h("div", null, h("b", { class: "mono" }, n.netz), " – " + n.geraete + " Gerät(e): ", h("span", { class: "mono small muted" }, n.ips.slice(0, 12).join(", ") + (n.ips.length > 12 ? " …" : ""))))));
-        if (L.vorschlag && L.vorschlag.ip) {
-          const meins = a.ipv4.some((x) => x.herkunft !== "apipa" && x.ip.split(".").slice(0, 3).join(".") === L.vorschlag.ip.split(".").slice(0, 3).join("."));
-          if (!meins) body.appendChild(h(
-            "div",
-            { class: "row", style: { marginTop: "6px" } },
-            h("span", null, "Der Laptop ist nicht in diesem Netz. Vorschlag: ", h("b", { class: "mono" }, L.vorschlag.ip + "/24")),
-            btn("Ins Formular übernehmen", "jump", () => {
-              S2.form.ip = L.vorschlag.ip;
-              S2.form.maske = "24";
-              S2.form.bereich = L.vorschlag.netz;
-              paint3("ip");
-              paint3("scan");
-              toast("Eingetragen – oben unter „Adresse“ als feste oder zusätzliche IP setzen.", "ok");
-            })
-          ));
-        }
-      }
-      if (L.geraete && L.geraete.length) {
-        body.appendChild(h("h4", null, "Gehörte Geräte"));
-        body.appendChild(h("div", { class: "grid-wrap nw-tab" }, h(
-          "table",
-          { class: "grid" },
-          h("thead", null, h("tr", null, h("th", null, "MAC"), h("th", null, "Hersteller"), h("th", null, "IP"), h("th", { class: "num" }, "Pakete"), h("th", null, "Hinweise"))),
-          h("tbody", null, L.geraete.slice(0, 200).map((g) => h("tr", null, h("td", { class: "mono" }, g.mac), h("td", null, g.hersteller || "—", g.ga ? h("span", { class: "badge nw-ga" }, "GA") : null), h("td", { class: "mono" }, g.ips.join(", ")), h("td", { class: "num" }, String(g.pakete)), h("td", { class: "small" }, g.hinweise.join(", ")))))
-        )));
-      }
-    },
-    scan(body) {
-      const a = cur();
-      if (!a) return;
-      const ip = eigeneIp(a);
-      body.appendChild(h(
+      body.appendChild(ip ? h(
         "div",
         { class: "row" },
         h("span", { class: "muted" }, "Bereich"),
-        inp("bereich", "z. B. 192.168.24.0/24", "200px", suchen),
-        btn(S2.busy.scan ? "Suche …" : "Suchlauf starten", "search", suchen, S2.busy.scan ? "" : "accent"),
-        h("span", { class: "muted small grow" }, "Schonend: Ping, ARP-Tabelle und BACnet Who-Is" + (ip ? " von " + ip.ip : "") + ". Geräte, die Ping blockieren, erscheinen über ARP trotzdem (nur im eigenen Netz).")
+        inp("bereich", "z. B. 192.168.24.0/24", "190px", suchen),
+        btn(S2.busy.scan ? "Suche …" : "Geräte suchen", "search", suchen, S2.busy.scan ? "" : "accent"),
+        h("span", { class: "muted small" }, "Ping, ARP und BACnet-Rundruf, etwa 15 s.")
+      ) : h(
+        "div",
+        { class: "row" },
+        btn(S2.busy.scan ? "Suche …" : "BACnet-Zentralen suchen", "search", suchen, S2.busy.scan ? "" : "accent"),
+        h("span", { class: "muted small" }, "Der Laptop hat keine Adresse in einem Netz. Ein BACnet-Rundruf an alle findet Zentralen trotzdem und zeigt, welches Netz hier läuft.")
       ));
       const R = S2.scan;
       if (!R) return;
       if (R.laeuft) {
-        body.appendChild(h("div", { class: "row", style: { marginTop: "10px" } }, spin(), "Suche läuft … (ein /24-Netz dauert etwa 10–20 s)"));
+        body.appendChild(h("div", { class: "row", style: { marginTop: "10px" } }, spin(), "Suche läuft …"));
         return;
       }
       if (!R.ok) {
         body.appendChild(h("div", { class: "infobar err", style: { marginTop: "10px" } }, icon("error"), h("div", null, R.err)));
         return;
       }
-      body.appendChild(h("div", { class: "muted small", style: { margin: "8px 0" } }, R.geraete.length + " Gerät(e) gefunden in " + R.ziele + " Adressen (" + String(R.dauer).replace(".", ",") + " s)."));
+      const eigen = ip ? ip.ip.split(".").slice(0, 3).join(".") : "";
+      const fremd = (R.netze || []).filter((n) => n.netz.split(".").slice(0, 3).join(".") !== eigen);
+      body.appendChild(h(
+        "div",
+        { class: "small", style: { margin: "10px 0 6px" } },
+        h("b", null, R.geraete.length + " Gerät(e) gefunden"),
+        R.ziele ? h("span", { class: "muted" }, " · " + R.ziele + " Adressen in " + String(R.dauer).replace(".", ",") + " s") : null
+      ));
+      if (fremd.length) body.appendChild(zeile("info", "Netz hier", fremd.map((n) => n.netz).join(", "), ip ? "Diese Geräte liegen nicht im Netz des Laptops." : "In diesem Netz arbeiten die Zentralen an dieser Dose."));
       if (!R.geraete.length) {
-        body.appendChild(emptyState("search", "Nichts gefunden", "Liegt der Laptop im richtigen Netz? Erst „Lauschen“, dann passende IP setzen."));
+        body.appendChild(emptyState("search", "Nichts gefunden", R.nurBacnet ? "Keine BACnet-Zentrale hat auf den Rundruf geantwortet." : "Im Bereich antwortet kein Gerät."));
         return;
       }
-      const rows = [];
-      for (const g of R.geraete) {
+      const rows = R.geraete.map((g) => {
         const P = S2.ports[g.ip];
-        rows.push(h(
+        const name = [g.name, g.bacnet && g.bacnet.name].filter(Boolean).join(" · ");
+        return h(
           "tr",
           null,
           h("td", { class: "mono" }, g.ip),
-          h("td", null, g.name || g.bacnet && g.bacnet.name || ""),
-          h("td", { class: "mono small" }, g.mac || "—"),
-          h("td", null, g.hersteller || "—", g.ga ? h("span", { class: "badge nw-ga" }, "GA") : null),
-          h("td", { class: "num" }, g.ping ? g.ms != null ? String(g.ms).replace(".", ",") + " ms" : "ja" : h("span", { class: "muted", title: "Antwortet nicht auf Ping, ist aber über ARP sichtbar" }, "blockt")),
-          h("td", { class: "small" }, g.art || ""),
-          h("td", { class: "small" }, g.bacnet ? "Gerät " + g.bacnet.inst + (g.bacnet.model ? " · " + g.bacnet.model : "") : ""),
+          h("td", null, name || h("span", { class: "muted" }, "—"), g.bacnet ? h("div", { class: "small muted" }, "BACnet " + g.bacnet.inst + (g.bacnet.model ? " · " + g.bacnet.model : "")) : null),
+          h("td", null, g.hersteller || h("span", { class: "muted" }, "—"), g.ga ? h("span", { class: "badge nw-ga" }, "GA") : null, g.mac ? h("div", { class: "small muted mono" }, g.mac) : null),
+          h("td", { class: "num" }, g.ping ? g.ms != null ? String(g.ms).replace(".", ",") + " ms" : "ja" : h("span", { class: "muted", title: "Antwortet nicht auf Ping, ist aber da (ARP/BACnet)" }, "–")),
           h(
             "td",
             null,
-            P ? P.laeuft ? spin() : P.ok ? P.offen.length ? P.offen.map((o) => h("span", { class: "badge soft nw-port", title: o.name }, String(o.port))) : h("span", { class: "muted small" }, "keine") : h("span", { class: "small err" }, P.err) : btn("Dienste", "search", () => portsVon(g.ip), "sm", "Übliche Ports prüfen (Web, K&P, Modbus, SSH …)"),
-            P && P.web ? h("div", { class: "small" }, h("a", { href: "http://" + g.ip + "/", target: "_blank", rel: "noopener" }, P.web.titel || "Weboberfläche"), P.web.server ? h("span", { class: "muted" }, " · " + P.web.server) : null) : null
+            P ? P.laeuft ? spin() : P.ok ? P.offen.length ? P.offen.map((o) => h("span", { class: "badge soft nw-port", title: o.name }, String(o.port) + " " + o.name.replace(/ \(.*\)$/, ""))) : h("span", { class: "muted small" }, "keine") : h("span", { class: "small" }, P.err) : ip ? btn("prüfen", "search", () => portsVon(g.ip), "sm", "Übliche Ports prüfen (Web, K&P 18090, Modbus, SSH …)") : null,
+            P && P.web ? h("div", { class: "small" }, h("a", { href: "http://" + g.ip + "/", target: "_blank", rel: "noopener" }, P.web.titel || "Weboberfläche öffnen")) : null
           )
-        ));
-      }
+        );
+      });
       body.appendChild(h("div", { class: "grid-wrap nw-tab" }, h(
         "table",
         { class: "grid" },
-        h("thead", null, h("tr", null, ["IP", "Name", "MAC", "Hersteller", "Ping", "System (TTL)", "BACnet", "Dienste"].map((t) => h("th", null, t)))),
+        h("thead", null, h("tr", null, ["IP", "Name", "Hersteller", "Ping", "Dienste"].map((t) => h("th", null, t)))),
         h("tbody", null, rows)
       )));
     },
-    ping(body) {
+    werkzeuge(body) {
       body.appendChild(h(
         "div",
         { class: "row" },
-        h("span", { class: "muted" }, "Ziel"),
-        inp("ziel", "IP oder Name", "180px", () => pingen(false)),
-        h("span", { class: "muted" }, "Anzahl"),
-        inp("anzahl", "10", "60px"),
-        btn(S2.busy.ping ? "Pinge …" : "Ping", "swap", () => pingen(false), S2.busy.ping ? "" : "accent"),
+        inp("ziel", "IP oder Name", "170px", () => pingen(false)),
+        inp("anzahl", "10", "50px"),
+        h("span", { class: "muted" }, "mal"),
+        btn(S2.busy.ping ? "Pinge …" : "Ping", "swap", () => pingen(false)),
         btn(S2.busy.trace ? "Verfolge …" : "Traceroute", "flow", () => pingen(true))
       ));
       const P = S2.ping;
-      if (P && !P.ok) body.appendChild(h("div", { class: "infobar err", style: { marginTop: "10px" } }, icon("error"), h("div", null, P.err)));
+      if (P && !P.ok) body.appendChild(h("div", { class: "infobar err", style: { marginTop: "8px" } }, icon("error"), h("div", null, P.err)));
       if (P && P.ok) {
         const sev = P.empfangen === 0 ? "err" : P.verlust > 0 ? "warn" : "ok";
-        body.appendChild(h(
-          "div",
-          { class: "nw-big " + sev, style: { marginTop: "10px" } },
-          h("span", { class: "nw-dot" }),
-          P.empfangen + " von " + P.gesendet + " Antworten" + (P.verlust ? " (" + P.verlust + " % Verlust)" : ""),
-          P.mittel != null ? h("span", { class: "muted" }, " · " + String(P.min).replace(".", ",") + " / " + String(P.mittel).replace(".", ",") + " / " + String(P.max).replace(".", ",") + " ms") : null
-        ));
-        if (P.art) body.appendChild(h("div", { class: "small muted" }, "Antwortet wie: " + P.art));
-        if (P.verlust > 0 && P.empfangen > 0) body.appendChild(hinweis({ sev: "warn", titel: "Paketverlust", text: "Einzelne Antworten fehlen: gestörte Leitung, überlasteter Port, WLAN-Strecke dazwischen oder das Gerät ist ausgelastet." }));
-        body.appendChild(h("pre", { class: "nw-pre" }, P.text));
+        body.appendChild(h("div", { style: { marginTop: "8px" } }, zeile(
+          sev,
+          P.ziel,
+          P.empfangen + " von " + P.gesendet + " Antworten" + (P.verlust ? " (" + P.verlust + " % Verlust)" : "") + (P.mittel != null ? " · Ø " + String(P.mittel).replace(".", ",") + " ms" : ""),
+          P.art ? "Antwortet wie: " + P.art : P.empfangen ? "" : "Keine Antwort: Gerät aus, anderes Netz oder Ping gesperrt."
+        )));
       }
-      const T = S2.trace;
-      if (T) body.appendChild(T.ok ? h("pre", { class: "nw-pre" }, T.text) : h("div", { class: "infobar err", style: { marginTop: "10px" } }, icon("error"), h("div", null, T.err)));
+      if (S2.trace) body.appendChild(S2.trace.ok ? h("pre", { class: "nw-pre" }, S2.trace.text) : h("div", { class: "infobar err", style: { marginTop: "8px" } }, icon("error"), h("div", null, S2.trace.err)));
+      body.appendChild(h(
+        "div",
+        { class: "row", style: { marginTop: "14px" } },
+        chk("Link beobachten – dabei am Stecker/Kabel wackeln", S2.beob, (v) => beobachten(v)),
+        S2.beob ? h("span", { class: "muted small" }, S2.wechsel ? S2.wechsel + " Wechsel – Wackelkontakt!" : "bisher stabil") : null
+      ));
+      if (S2.verlauf.length) body.appendChild(h("div", { class: "nw-log" }, S2.verlauf.map((l) => h("div", { class: l.cls || "" }, h("span", { class: "muted" }, l.t + " "), l.text))));
+      body.appendChild(h(
+        "div",
+        { class: "muted small", style: { marginTop: "12px" } },
+        "Welche Ader genau vertauscht oder gebrochen ist, misst nur ein Kabeltester mit Gegenstück. Die Netzwerkkarte zeigt Fehler nur indirekt: kein Link, weniger Geschwindigkeit, Halbduplex, Fehlerzähler, Link-Wechsel."
+      ));
     }
   };
-  var KARTEN = [
-    ["link", "Dose & Kabel", "lan"],
-    ["ampel", "Darf ich hier scannen?", "alert"],
-    ["ip", "Adresse & DHCP", "cpu"],
-    ["lauschen", "Lauschen: Switch, VLAN, Nachbarn", "eye"],
-    ["scan", "Suchlauf im Netz", "search"],
-    ["ping", "Ping & Traceroute", "swap"]
-  ];
+  var KARTEN = [["ergebnis", "Ergebnis", "check"], ["geraete", "Geräte im Netz", "search"], ["werkzeuge", "Ping & Kabel beobachten", "swap"]];
   function paint3(key) {
     const el = S2.el[key];
     if (!el || !document.body.contains(el)) return;
@@ -15214,7 +15059,14 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   }
   function paintAll() {
     for (const [k] of KARTEN) paint3(k);
+    const b = S2._root && S2._root.querySelector(".nw-pruef");
+    if (b) b.replaceWith(pruefKnopf());
   }
+  var pruefKnopf = () => {
+    const b = btn(S2.busy.pruefen ? "Prüfe …" : "Dose prüfen", "lan", pruefen, "accent");
+    b.classList.add("nw-pruef");
+    return b;
+  };
   function layout2() {
     const root = S2._root;
     if (!root || !document.body.contains(root)) return;
@@ -15225,11 +15077,11 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         "div",
         null,
         h("b", null, "Nur über die .exe. "),
-        "Der Netzwerk-Scanner arbeitet über den Hintergrunddienst. Bitte ",
+        "Bitte ",
         h("code", null, "DDC-Werkbank.exe"),
         " starten – sie öffnet die Werkbank unter ",
         h("code", null, "http://localhost:47902"),
-        ". Als Datei geöffnet darf die Seite den Dienst hierfür nicht nutzen.",
+        ".",
         h("div", { class: "row", style: { marginTop: "10px" } }, btn("Vorführung ansehen", "eye", () => {
           S2.demo = true;
           store.set("netzDemo", true);
@@ -15245,72 +15097,59 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         h("b", null, "Der Hintergrunddienst läuft nicht. "),
         "Bitte ",
         h("code", null, "DDC-Werkbank.exe"),
-        " (Version mit Netzwerk-Scanner) starten.",
+        " starten.",
         h("div", { class: "row", style: { marginTop: "10px" } }, btn("Erneut prüfen", "clock", start2, "accent"))
       )));
       return;
     }
     if (!S2.liste) {
-      root.appendChild(h("div", { class: "card" }, S2.err ? h("div", { class: "infobar err" }, icon("error"), h("div", null, S2.err, h("div", { style: { marginTop: "8px" } }, btn("Erneut", "clock", start2)))) : h("div", { class: "row" }, spin(), "Lese Netzwerkkarten …")));
+      root.appendChild(h("div", { class: "card" }, S2.err ? h("div", { class: "infobar err" }, icon("error"), h("div", null, S2.err, h("div", { style: { marginTop: "8px" } }, btn("Erneut", "clock", start2)))) : h("div", { class: "row" }, spin(), "Prüfe die Dose …")));
       return;
     }
-    const opts = S2.liste.adapter.map((a) => [a.name, a.name + " – " + (a.link ? "Link" : "kein Link") + " · " + ({ ethernet: "LAN", wlan: "WLAN", bluetooth: "Bluetooth" }[a.typ] || a.typ)]);
-    root.appendChild(h("div", { class: "card", style: { marginBottom: "12px" } }, h(
+    const lan = lanKarten(), a = cur();
+    root.appendChild(h("div", { class: "card nw-kopf" }, h(
       "div",
       { class: "row" },
-      h("span", { class: "muted" }, "Netzwerkkarte:"),
-      opts.length ? selectEl(opts, S2.sel, (v) => {
+      pruefKnopf(),
+      lan.length > 1 ? selectEl(lan.map((x) => [x.name, x.name + (x.link ? "" : " (kein Link)")]), S2.sel, (v) => {
         S2.sel = v;
         store.set("netzAdapter", v);
         beobachten(false);
-        S2.lauschen = null;
-        S2.scan = null;
-        S2.ports = {};
-        S2.form.bereich = "";
-        const ip = eigeneIp(cur());
-        if (ip) S2.form.bereich = netzVon(ip.ip, ip.prefix);
-        layout2();
-      }) : h("b", null, "keine gefunden"),
-      btn("Neu einlesen", "clock", () => busy("laden", async () => {
-        await laden();
-        layout2();
-      })),
-      S2.busy.laden ? spin() : null,
+        pruefen();
+      }, "sm") : null,
+      a ? h("span", { class: "muted small" }, a.beschreibung) : null,
+      S2.geprueft ? h("span", { class: "muted small" }, "· geprüft " + S2.geprueft) : null,
       h("span", { class: "grow" }),
       chk("Vorführung", S2.demo, (v) => {
         S2.demo = v;
         store.set("netzDemo", v);
-        S2.lauschen = null;
         S2.scan = null;
         S2.ports = {};
         S2.ping = null;
         S2.trace = null;
-        S2.form.bereich = "";
         start2();
       })
     )));
-    if (S2.demo) root.appendChild(h("div", { class: "infobar inf", style: { marginBottom: "12px" } }, icon("info"), h("div", null, "Vorführung mit einem erfundenen GA-Netz – nichts davon ist echt, am Laptop wird nichts geändert.")));
-    if (!cur()) {
-      root.appendChild(h("div", { class: "card" }, emptyState("lan", "Keine Netzwerkkarte", "Windows meldet keine physische Netzwerkkarte.")));
+    if (S2.demo) root.appendChild(h("div", { class: "infobar inf", style: { marginBottom: "12px" } }, icon("info"), h("div", null, "Vorführung mit einem erfundenen GA-Netz – nichts davon ist echt.")));
+    if (!a) {
+      root.appendChild(h("div", { class: "card" }, emptyState("lan", "Keine LAN-Karte gefunden", "Windows meldet keine Ethernet-Netzwerkkarte.")));
       return;
     }
-    const grid = h("div", { class: "nw-grid" });
     for (const [k, t, i] of KARTEN) {
-      const c = card(k, t, i);
-      c.classList.add("nwk-" + k);
+      const c = h("div", { class: "card nw-card nwk-" + k }, h("h3", null, icon(i), t), h("div", { class: "nw-body" }));
       S2.el[k] = c;
-      grid.appendChild(c);
+      root.appendChild(c);
     }
-    root.appendChild(grid);
     paintAll();
   }
   async function start2() {
     S2.liste = null;
     S2.err = "";
     S2.health = "unknown";
+    S2.geprueft = "";
     layout2();
     if (!S2.lokal && !S2.demo) return;
-    await laden();
+    await pruefen();
     layout2();
   }
   VIEWS.add({
@@ -15320,7 +15159,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     group: 3,
     order: 330,
     render(root) {
-      root.appendChild(pageHead("Netzwerk", "Laptop an die LAN-Dose: Link und Kabel, DHCP, feste IP, Switch/VLAN, wer ist im Netz, Ping. Über den lokalen Dienst."));
+      root.appendChild(pageHead("Netzwerk", "Laptop an die LAN-Dose stecken und „Dose prüfen“. Ändert nichts am Laptop, braucht keine Adminrechte."));
       const body = h("div", { class: "page-body" });
       root.appendChild(body);
       S2._root = body;
@@ -17313,7 +17152,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   init_persist();
   init_wtgml();
   var api = {
-    version: "0.11.1",
+    version: "0.12.0",
     register: ALL,
     state: APP,
     curC,
