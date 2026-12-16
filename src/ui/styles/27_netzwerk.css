@@ -1,0 +1,24 @@
+/* Netzwerk-Scanner */
+.nw-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+.nw-grid .nwk-lauschen, .nw-grid .nwk-scan, .nw-grid .nwk-ip, .nw-grid .nwk-ping { grid-column: 1 / -1; }
+.nw-card h4 { margin: 14px 0 6px; font: 600 13px/18px var(--font); }
+.nw-big, .nw-ampel { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.nw-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-3, #999); flex: none; }
+.nw-big.ok .nw-dot, .nw-ampel.gruen .nw-dot { background: var(--ok); }
+.nw-big.warn .nw-dot, .nw-ampel.gelb .nw-dot { background: var(--warn); }
+.nw-big.err .nw-dot, .nw-ampel.rot .nw-dot { background: var(--err); }
+.nw-ampel { padding: 8px 12px; border-radius: 6px; background: var(--card-3); border: 1px solid var(--stroke); }
+.nw-ampel.gruen { background: var(--ok-bg); } .nw-ampel.gelb { background: var(--warn-bg); } .nw-ampel.rot { background: var(--err-bg); }
+.nw-hints { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.nw-hint { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 18px; }
+.nw-hint > svg, .nw-hint > .i { flex: none; margin-top: 1px; }
+.nw-hint.ok > :first-child { color: var(--ok); } .nw-hint.warn > :first-child { color: var(--warn); }
+.nw-hint.err > :first-child { color: var(--err); } .nw-hint.info > :first-child { color: var(--inf); }
+.nw-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--stroke); }
+.nw-log { max-height: 160px; overflow: auto; margin-top: 8px; padding: 6px 10px; font-size: 12px; background: var(--card-3); border: 1px solid var(--stroke); border-radius: 6px; }
+.nw-log .warn { color: var(--warn); }
+.nw-pre { max-height: 240px; overflow: auto; margin: 8px 0 0; padding: 8px 10px; font-size: 12px; background: var(--card-3); border: 1px solid var(--stroke); border-radius: 6px; white-space: pre-wrap; }
+.nw-tab { max-height: 420px; border: 1px solid var(--stroke); border-radius: 6px; margin-top: 6px; }
+.badge.nw-ga { margin-left: 6px; background: var(--ok); }
+.nw-port { margin: 0 3px 2px 0; }
+.nw-netze { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }

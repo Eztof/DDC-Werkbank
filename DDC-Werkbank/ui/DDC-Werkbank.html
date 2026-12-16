@@ -683,21 +683,68 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
 .wdsvc-it .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wdsvc-it.file .nm { font-weight: 600; }
 .wdsvc-it .sz { width: 64px; text-align: right; }
+/* Netzwerk-Scanner */
+.nw-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+.nw-grid .nwk-lauschen, .nw-grid .nwk-scan, .nw-grid .nwk-ip, .nw-grid .nwk-ping { grid-column: 1 / -1; }
+.nw-card h4 { margin: 14px 0 6px; font: 600 13px/18px var(--font); }
+.nw-big, .nw-ampel { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.nw-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-3, #999); flex: none; }
+.nw-big.ok .nw-dot, .nw-ampel.gruen .nw-dot { background: var(--ok); }
+.nw-big.warn .nw-dot, .nw-ampel.gelb .nw-dot { background: var(--warn); }
+.nw-big.err .nw-dot, .nw-ampel.rot .nw-dot { background: var(--err); }
+.nw-ampel { padding: 8px 12px; border-radius: 6px; background: var(--card-3); border: 1px solid var(--stroke); }
+.nw-ampel.gruen { background: var(--ok-bg); } .nw-ampel.gelb { background: var(--warn-bg); } .nw-ampel.rot { background: var(--err-bg); }
+.nw-hints { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.nw-hint { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 18px; }
+.nw-hint > svg, .nw-hint > .i { flex: none; margin-top: 1px; }
+.nw-hint.ok > :first-child { color: var(--ok); } .nw-hint.warn > :first-child { color: var(--warn); }
+.nw-hint.err > :first-child { color: var(--err); } .nw-hint.info > :first-child { color: var(--inf); }
+.nw-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--stroke); }
+.nw-log { max-height: 160px; overflow: auto; margin-top: 8px; padding: 6px 10px; font-size: 12px; background: var(--card-3); border: 1px solid var(--stroke); border-radius: 6px; }
+.nw-log .warn { color: var(--warn); }
+.nw-pre { max-height: 240px; overflow: auto; margin: 8px 0 0; padding: 8px 10px; font-size: 12px; background: var(--card-3); border: 1px solid var(--stroke); border-radius: 6px; white-space: pre-wrap; }
+.nw-tab { max-height: 420px; border: 1px solid var(--stroke); border-radius: 6px; margin-top: 6px; }
+.badge.nw-ga { margin-left: 6px; background: var(--ok); }
+.nw-port { margin: 0 3px 2px 0; }
+.nw-netze { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
 </style>
 </head>
 <body>
 <noscript>Die DDC-Werkbank braucht JavaScript.</noscript>
 <script>
 (() => {
+  var __create = Object.create;
   var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __esm = (fn, res) => function __init() {
     return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  };
+  var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var __export = (target, all) => {
     for (var name in all)
       __defProp(target, name, { get: all[name], enumerable: true });
   };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
 
   // src/ui/core/util.js
   var util_exports = {};
@@ -764,9 +811,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     const f = parseFloat(v);
     if (isNaN(f)) return String(v ?? "");
     if (dec == null) dec = Math.abs(f) >= 1e3 || Number.isInteger(f) ? 0 : Math.abs(f) < 10 ? 2 : 1;
-    let nf = NUMF.get(dec);
-    if (!nf) NUMF.set(dec, nf = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: dec }));
-    return nf.format(f);
+    let nf2 = NUMF.get(dec);
+    if (!nf2) NUMF.set(dec, nf2 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 0, maximumFractionDigits: dec }));
+    return nf2.format(f);
   }
   function fmtUnix(sec) {
     const n = parseInt(sec, 10);
@@ -1062,8 +1109,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       off += 46 + nlen + elen + clen;
       if (name.endsWith("/")) continue;
       const lnlen = dv.getUint16(lho + 26, true), lelen = dv.getUint16(lho + 28, true);
-      const start2 = lho + 30 + lnlen + lelen;
-      const comp = u8.subarray(start2, start2 + csize);
+      const start3 = lho + 30 + lnlen + lelen;
+      const comp = u8.subarray(start3, start3 + csize);
       let data;
       if (method === 0) data = comp.slice();
       else if (method === 8) {
@@ -2711,32 +2758,32 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     return { t: String(o.value), cls: "" };
   }
   function liveText(o) {
-    const S2 = o && o.source && LIVE_SOURCES.get(o.source);
-    if (S2 && S2.format) {
+    const S3 = o && o.source && LIVE_SOURCES.get(o.source);
+    if (S3 && S3.format) {
       try {
-        return S2.format(o);
+        return S3.format(o);
       } catch (e) {
-        console.error("Live-Quelle " + S2.id + ":", e);
+        console.error("Live-Quelle " + S3.id + ":", e);
       }
     }
     return defaultLiveText(o);
   }
   function setLive(cid, values, opt) {
-    const o = opt || {}, source = o.source || "bacnet", S2 = LIVE_SOURCES.get(source);
+    const o = opt || {}, source = o.source || "bacnet", S3 = LIVE_SOURCES.get(source);
     const byNode = /* @__PURE__ */ new Map();
     for (const v of values || []) if (v && v.nodeId && !byNode.has(v.nodeId)) byNode.set(v.nodeId, Object.assign({ source }, v));
     if (!LIVE.has(cid)) LIVE.set(cid, /* @__PURE__ */ new Map());
     const old = LIVE.get(cid).get(source);
-    LIVE.get(cid).set(source, { source, label: S2 ? S2.label : source, ip: o.ip || "", stamp: o.stamp || "", t: Date.now(), byNode, byAddr: old && old.byAddr || /* @__PURE__ */ new Map() });
+    LIVE.get(cid).set(source, { source, label: S3 ? S3.label : source, ip: o.ip || "", stamp: o.stamp || "", t: Date.now(), byNode, byAddr: old && old.byAddr || /* @__PURE__ */ new Map() });
     emit("live", { cid, source, stamp: o.stamp });
   }
   function setLiveAddr(cid, values, opt) {
-    const o = opt || {}, source = o.source || "kp", S2 = LIVE_SOURCES.get(source);
+    const o = opt || {}, source = o.source || "kp", S3 = LIVE_SOURCES.get(source);
     if (!LIVE.has(cid)) LIVE.set(cid, /* @__PURE__ */ new Map());
     const M = LIVE.get(cid);
     let L = M.get(source);
     if (!L) {
-      L = { source, label: S2 ? S2.label : source, ip: o.ip || "", stamp: "", t: 0, byNode: /* @__PURE__ */ new Map(), byAddr: /* @__PURE__ */ new Map() };
+      L = { source, label: S3 ? S3.label : source, ip: o.ip || "", stamp: "", t: 0, byNode: /* @__PURE__ */ new Map(), byAddr: /* @__PURE__ */ new Map() };
       M.set(source, L);
     }
     const now = Date.now();
@@ -2773,16 +2820,16 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   function wantLive(cid, addrs) {
     const list = [...new Set((addrs || []).filter(Boolean))];
     if (!list.length) return;
-    for (const S2 of LIVE_SOURCES.list()) if (S2.want) {
+    for (const S3 of LIVE_SOURCES.list()) if (S3.want) {
       try {
-        S2.want(cid, list);
+        S3.want(cid, list);
       } catch (e) {
-        console.error("Live-Quelle " + S2.id + ":", e);
+        console.error("Live-Quelle " + S3.id + ":", e);
       }
     }
   }
   function liveConnected(cid) {
-    return LIVE_SOURCES.list().some((S2) => S2.connected && S2.connected(cid));
+    return LIVE_SOURCES.list().some((S3) => S3.connected && S3.connected(cid));
   }
   function clearLive(cid, source) {
     const M = LIVE.get(cid);
@@ -3524,23 +3571,23 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         open(p);
       } }, baseName(p)))
     ));
-    const inp = h("input", { class: "in grow", type: "text", spellcheck: false, placeholder: "Ordner oder Datei, z. B. C:\\Wartung (Pfad einfügen und Enter)", value: B.typed ?? B.dir ?? "" });
-    inp.addEventListener("input", () => {
-      B.typed = inp.value;
+    const inp2 = h("input", { class: "in grow", type: "text", spellcheck: false, placeholder: "Ordner oder Datei, z. B. C:\\Wartung (Pfad einfügen und Enter)", value: B.typed ?? B.dir ?? "" });
+    inp2.addEventListener("input", () => {
+      B.typed = inp2.value;
     });
-    inp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") load(inp.value);
+    inp2.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") load(inp2.value);
     });
     el.appendChild(h(
       "div",
       { class: "row", style: { marginTop: "10px" } },
       btn(null, "up", () => load(B.list.eltern), "", "Eine Ebene höher"),
-      inp,
-      btn("Anzeigen", "search", () => load(inp.value))
+      inp2,
+      btn("Anzeigen", "search", () => load(inp2.value))
     ));
     if (had) {
-      inp.focus();
-      inp.setSelectionRange(inp.value.length, inp.value.length);
+      inp2.focus();
+      inp2.setSelectionRange(inp2.value.length, inp2.value.length);
     }
     if (!(B.list && B.list.eltern)) el.querySelector("button[title='Eine Ebene höher']").disabled = true;
     if (B.err) el.appendChild(h("div", { class: "infobar err", style: { marginTop: "10px" } }, h("span", { class: "i" }, icon("error")), h("div", null, B.err)));
@@ -3653,8 +3700,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     const corr = korrOfArt(art);
     if (!corr) return;
     if (wkids(art, "job").some((j) => KORR_RE.test(wtxt(j, "jobBemerkung")))) return;
-    const cur = wtxt(job, "jobBemerkung").trim(), line = "Fühlerkorrektur " + corr;
-    wset(job, "jobBemerkung", cur ? cur.replace(/[;.\s]*$/, "") + "; " + line : line);
+    const cur2 = wtxt(job, "jobBemerkung").trim(), line = "Fühlerkorrektur " + corr;
+    wset(job, "jobBemerkung", cur2 ? cur2.replace(/[;.\s]*$/, "") + "; " + line : line);
   }
   function facZustandVorschlag(fac) {
     const lines = [];
@@ -4131,8 +4178,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       }
     }[key];
     if (!K) return arts.slice();
-    const kv = new Map(arts.map((a) => [a, K(a)]));
-    return arts.slice().sort((x, y) => natCmp(kv.get(x), kv.get(y)) || idx.get(x) - idx.get(y));
+    const kv2 = new Map(arts.map((a) => [a, K(a)]));
+    return arts.slice().sort((x, y) => natCmp(kv2.get(x), kv2.get(y)) || idx.get(x) - idx.get(y));
   }
   function wdArtTable(main, D, ctx) {
     const { isp, persons, rerender, changed, multi } = ctx;
@@ -4149,9 +4196,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         if (name == null) return;
         const keep = D.sel;
         wSnapshot(D);
-        const nf = wNewFacility(D, isp, name.trim() || "Neue Anlage", facOf(list[0]));
+        const nf2 = wNewFacility(D, isp, name.trim() || "Neue Anlage", facOf(list[0]));
         D.undo.pop();
-        wMoveArts(D, list, nf);
+        wMoveArts(D, list, nf2);
         D.sel = keep;
         rerender();
         return;
@@ -4231,17 +4278,17 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     const tb = h("tbody");
     let flashRow = null;
     const prCell = (a) => {
-      const cur = wPrueferOf(a);
+      const cur2 = wPrueferOf(a);
       const short = (p) => {
         const v = wtxt(p.el, "vorname"), n = wtxt(p.el, "nachname");
         return v && n ? v[0] + ". " + n : p.name;
       };
       const opts = [["", "–"], ...persons.map((p) => [p.id, short(p)])];
-      if (cur && !persons.some((p) => p.id === cur)) {
+      if (cur2 && !persons.some((p) => p.id === cur2)) {
         const m = wkid(a, "mitarbeiter");
-        opts.push([cur, [wtxt(m, "vorname"), wtxt(m, "nachname")].join(" ").trim() || "?"]);
+        opts.push([cur2, [wtxt(m, "vorname"), wtxt(m, "nachname")].join(" ").trim() || "?"]);
       }
-      const sel = selectEl(opts, cur, (v) => {
+      const sel = selectEl(opts, cur2, (v) => {
         if (!v) wSetPruefer(a, null);
         else {
           const p = persons.find((x) => x.id === v);
@@ -4335,11 +4382,11 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         } }, icon("swap"), "zuordnen")] : infoShow ? " · " + infoShow : null
       ), on2 ? artValueChip(link.C, link.p) : null));
       const jobCells = (j) => {
-        const cur = wtxt(j, "executed");
-        const ex = h("select", { class: "in sm exsel " + exClass(cur) });
+        const cur2 = wtxt(j, "executed");
+        const ex = h("select", { class: "in sm exsel " + exClass(cur2) });
         for (const [v, l] of W_EXEC) ex.appendChild(h("option", { value: v }, l));
-        if (cur && !W_EXEC.some((x) => x[0] === cur)) ex.appendChild(h("option", { value: cur }, cur));
-        ex.value = cur;
+        if (cur2 && !W_EXEC.some((x) => x[0] === cur2)) ex.appendChild(h("option", { value: cur2 }, cur2));
+        ex.value = cur2;
         const sgB = !wkid(j, "jobBemerkung") ? artRemarkSuggestion(a) : null;
         const bm = h("input", {
           class: "in sm" + (sgB ? " sugg" : ""),
@@ -4896,7 +4943,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     }
     if (!C._mgDoc.isp) return null;
     if (!C._mgDoc.map.has(f.id)) {
-      const S2 = mangelState(C.cid), rec = S2.get(fKey(f));
+      const S3 = mangelState(C.cid), rec = S3.get(fKey(f));
       C._mgDoc.map.set(f.id, docMangelState(C, f, C._mgDoc.isp, rec).st);
     }
     return C._mgDoc.map.get(f.id);
@@ -4907,17 +4954,17 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   function stripMangel(el, tx2) {
     if (!el || !tx2) return false;
     if (el.localName === "job") {
-      const cur2 = wtxt(el, "jobBemerkung");
-      const next2 = cleanBem(cur2.split("Mangel behoben: " + tx2).join("").split(tx2).join(""));
-      if (next2 !== cur2.trim()) {
+      const cur3 = wtxt(el, "jobBemerkung");
+      const next2 = cleanBem(cur3.split("Mangel behoben: " + tx2).join("").split(tx2).join(""));
+      if (next2 !== cur3.trim()) {
         wset(el, "jobBemerkung", next2);
         return true;
       }
       return false;
     }
-    const cur = wtxt(el, "facZustand");
-    const next = cur.split("\n").filter((l) => !l.includes(tx2)).join("\n").trim();
-    if (next !== cur.trim()) {
+    const cur2 = wtxt(el, "facZustand");
+    const next = cur2.split("\n").filter((l) => !l.includes(tx2)).join("\n").trim();
+    if (next !== cur2.trim()) {
       wset(el, "facZustand", next);
       return true;
     }
@@ -4936,18 +4983,18 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     if (!rec.use || !tgt) return;
     const line = lineOf(rec.status, rec.text);
     if (tgt.job) {
-      const cur = wtxt(tgt.job, "jobBemerkung").trim();
-      wset(tgt.job, "jobBemerkung", cur ? cur.replace(/[;.\s]*$/, "") + "; " + line : line);
+      const cur2 = wtxt(tgt.job, "jobBemerkung").trim();
+      wset(tgt.job, "jobBemerkung", cur2 ? cur2.replace(/[;.\s]*$/, "") + "; " + line : line);
       const ex = wtxt(tgt.job, "executed");
       setExecuted(D, tgt.art, tgt.job, rec.status === "offen" ? "Mangel" : ex === "Mangel" ? "Mangel" : "Ja");
       rec.written.push({ el: tgt.job, text: rec.text });
     }
     if (tgt.fac && (!tgt.job || withFac && !tgt.station)) {
       const facLine = tgt.art ? artName(tgt.art) + ": " + line : line;
-      let cur = wtxt(tgt.fac, "facZustand").trim();
-      if (!cur) cur = "Anlage geprüft.";
-      cur = cur.replace(/\s*Funktion in Ordnung\.?/, "");
-      wset(tgt.fac, "facZustand", cur + "\n" + facLine);
+      let cur2 = wtxt(tgt.fac, "facZustand").trim();
+      if (!cur2) cur2 = "Anlage geprüft.";
+      cur2 = cur2.replace(/\s*Funktion in Ordnung\.?/, "");
+      wset(tgt.fac, "facZustand", cur2 + "\n" + facLine);
       rec.written.push({ el: tgt.fac, text: rec.text });
     }
   }
@@ -4970,7 +5017,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     const guessed = ix < 0 && isps.length > 1;
     if (ix < 0) ix = 0;
     const isp = isps[ix].isp;
-    const S2 = mangelState(C.cid);
+    const S3 = mangelState(C.cid);
     APP.mgSev = APP.mgSev || /* @__PURE__ */ new Set(["err", "warn"]);
     const dateIn = h("input", { type: "date", class: "in sm", value: wDateToInput(D.date) });
     dateIn.addEventListener("change", () => {
@@ -5000,11 +5047,11 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     const q = norm(APP.mgQ || "");
     const pass = (f) => APP.mgSev.has(f.sev) && (!APP.mgCat || f.cat === APP.mgCat) && ignPass(C, f) && (!q || norm(f.title + " " + f.detail + " " + f.cat + " " + ((findingWhere(C, f) || {}).pin ? findingWhere(C, f).pin.name : "")).includes(q));
     const rowsAll = C.findings.filter(pass).map((f) => {
-      let rec = S2.get(fKey(f));
+      let rec = S3.get(fKey(f));
       const ds = docMangelState(C, f, isp, rec);
       if (!rec) {
         rec = { use: !!ds.st, status: ds.st || "offen", text: ds.text || "", origText: ds.text || null, written: [] };
-        S2.set(fKey(f), rec);
+        S3.set(fKey(f), rec);
       }
       if (!rec.text) rec.text = mangelText(f, !!(ds.tgt && ds.tgt.art && !ds.tgt.station));
       return { f, rec, tgt: ds.tgt, st: ds.st, ign: isIgnored(C, f) };
@@ -5217,9 +5264,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           const D = WDOC.cur;
           if (opts.tab) APP.wdTab = opts.tab;
           if (!APP.wdTab) APP.wdTab = D ? "doc" : "gen";
-          const inp = h("input", { type: "file", id: "wdIn", accept: ".wtgml,.xml", hidden: true });
-          inp.addEventListener("change", async () => {
-            const f = inp.files[0];
+          const inp2 = h("input", { type: "file", id: "wdIn", accept: ".wtgml,.xml", hidden: true });
+          inp2.addEventListener("change", async () => {
+            const f = inp2.files[0];
             if (!f) return;
             try {
               wdocOpen(decodeBytes(new Uint8Array(await f.arrayBuffer())), f.name, null);
@@ -5230,7 +5277,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
             renderAll();
           });
-          root.appendChild(inp);
+          root.appendChild(inp2);
           if (WDSVC.ok == null) wdSvcCheck().then((v) => {
             if (v && APP.view === "wartung") renderAll();
           });
@@ -5363,17 +5410,17 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         const [hh, mm] = t.split(":").map(Number);
         return (hh || 0) * 60 + (mm || 0);
       };
-      let cur = def != null && def !== "" ? String(def) : "0", from = 0;
+      let cur2 = def != null && def !== "" ? String(def) : "0", from = 0;
       const segs = [];
       const nv = (x) => x === "true" ? "1" : x === "false" ? "0" : String(x);
-      cur = nv(cur);
+      cur2 = nv(cur2);
       for (const e of entries) {
         const m = toMin(e.time);
-        if (m > from) segs.push([from, m, cur]);
-        cur = nv(e.value);
+        if (m > from) segs.push([from, m, cur2]);
+        cur2 = nv(e.value);
         from = Math.max(from, m);
       }
-      segs.push([from, 1440, cur]);
+      segs.push([from, 1440, cur2]);
       for (const [a, b, v] of segs) {
         if (b <= a || v === "0" || v === "") continue;
         const cls = v === "35" ? "vd" : v === "1" ? "v1" : v === "2" ? "v2" : v === "3" ? "v3" : "vx";
@@ -5420,7 +5467,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           return [fc.err && { n: fc.err, cls: "err", title: fc.err + " Fehler" }, fc.warn && { n: fc.warn, cls: "warn", title: fc.warn + " Warnungen" }, fc.err && { dot: true }];
         },
         render(root, C, opts) {
-          const S2 = vstate("findings", C, () => ({ sev: /* @__PURE__ */ new Set(["err", "warn", "info"]), cat: "", q: "", open: null }));
+          const S3 = vstate("findings", C, () => ({ sev: /* @__PURE__ */ new Set(["err", "warn", "info"]), cat: "", q: "", open: null }));
           const fc = findingsCount(C);
           root.appendChild(pageHead("Befunde", stationSub(C), [
             btn("Bericht kopieren", "copy", () => copyText(findingsText(C, list())).then(() => toast("Befundbericht kopiert.", "ok"))),
@@ -5431,7 +5478,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }),
             btn("Prüfungen", "sliders", (e) => checksMenu(e.currentTarget, C), "", "Welche automatischen Prüfungen laufen sollen"),
             btn("Drucken", "print", () => {
-              S2.open = new Set(cats());
+              S3.open = new Set(cats());
               LAZY.all = true;
               try {
                 renderAll();
@@ -5443,16 +5490,16 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           ]));
           const cats = () => uniq(C.findings.map((f) => f.cat));
           const list = () => {
-            const q = norm(S2.q);
-            return C.findings.filter((f) => S2.sev.has(f.sev) && (!S2.cat || f.cat === S2.cat) && ignPass(C, f) && (!q || norm(f.title + " " + f.detail + " " + f.cat).includes(q)));
+            const q = norm(S3.q);
+            return C.findings.filter((f) => S3.sev.has(f.sev) && (!S3.cat || f.cat === S3.cat) && ignPass(C, f) && (!q || norm(f.title + " " + f.detail + " " + f.cat).includes(q)));
           };
           const cmd = h(
             "div",
             { class: "cmdbar", style: { padding: "0 32px 12px", borderBottom: "0", background: "transparent" } },
             ...["err", "warn", "info"].map((sv) => h(
               "span",
-              { class: "chip" + (S2.sev.has(sv) ? " on" : ""), onclick: () => {
-                S2.sev.has(sv) ? S2.sev.delete(sv) : S2.sev.add(sv);
+              { class: "chip" + (S3.sev.has(sv) ? " on" : ""), onclick: () => {
+                S3.sev.has(sv) ? S3.sev.delete(sv) : S3.sev.add(sv);
                 renderAll();
               } },
               h("span", { class: "sw-dot", style: { background: `var(--${sv === "info" ? "inf" : sv})` } }),
@@ -5460,13 +5507,13 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               h("span", { class: "n" }, fc[sv])
             )),
             h("span", { class: "sep" }),
-            selectEl([["", "Alle Bereiche"], ...cats().map((c) => [c, c + " (" + C.findings.filter((f) => f.cat === c && !isIgnored(C, f)).length + ")"])], S2.cat, (v) => {
-              S2.cat = v;
+            selectEl([["", "Alle Bereiche"], ...cats().map((c) => [c, c + " (" + C.findings.filter((f) => f.cat === c && !isIgnored(C, f)).length + ")"])], S3.cat, (v) => {
+              S3.cat = v;
               renderAll();
             }, "sm"),
             ignFilterEl(),
-            searchBox("Befunde durchsuchen …", S2.q, (v) => {
-              S2.q = v;
+            searchBox("Befunde durchsuchen …", S3.q, (v) => {
+              S3.q = v;
               draw();
             }, "260px"),
             h("span", { class: "grow" }),
@@ -5490,13 +5537,13 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             body.appendChild(emptyState("check", "Keine Befunde", "Die automatischen Prüfungen haben nichts gefunden."));
             return;
           }
-          if (!S2.open) S2.open = new Set(uniq(activeFindings(C).filter((f) => f.sev !== "info").map((f) => f.cat)));
+          if (!S3.open) S3.open = new Set(uniq(activeFindings(C).filter((f) => f.sev !== "info").map((f) => f.cat)));
           if (PERSIST.old) body.appendChild(h("div", { class: "infobar warn", style: { marginBottom: "10px" } }, icon("alert"), h("div", { class: "small" }, "Der laufende Dienst ist eine ältere Version ohne Merkliste – Abgehaktes wird nur im Browser gespeichert. Die neue DDC-Werkbank.exe verwenden.")));
           if (opts.focus != null) {
             const f = C.findings.find((x) => x.id === opts.focus);
             if (f) {
-              S2.open.add(f.cat);
-              S2.sev.add(f.sev);
+              S3.open.add(f.cat);
+              S3.sev.add(f.sev);
               if (isIgnored(C, f) && (APP.ignView || "aus") === "aus") APP.ignView = "an";
             }
           }
@@ -5522,7 +5569,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
             const order = [...byCat.entries()].sort((a, b) => Math.max(...b[1].map((f) => SEV[f.sev])) - Math.max(...a[1].map((f) => SEV[f.sev])) || b[1].length - a[1].length);
             for (const [cat, fs] of order) {
-              const open2 = S2.open.has(cat) || !!S2.q || APP.ignView === "nur";
+              const open2 = S3.open.has(cat) || !!S3.q || APP.ignView === "nur";
               const c = { err: 0, warn: 0, info: 0 };
               fs.forEach((f) => c[f.sev]++);
               const bd = h("div", { class: "bd" });
@@ -5540,7 +5587,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
                 h(
                   "div",
                   { class: "hd", onclick: () => {
-                    S2.open.has(cat) ? S2.open.delete(cat) : S2.open.add(cat);
+                    S3.open.has(cat) ? S3.open.delete(cat) : S3.open.add(cat);
                     build();
                     g.classList.toggle("open");
                   } },
@@ -5577,8 +5624,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         order: 150,
         needsC: true,
         render(root, C, opts) {
-          const S2 = vstate("sched", C, () => ({ tab: C.schedules.length ? "sched" : "alarm", q: "", bsort: "inst" }));
-          if (opts.tab) S2.tab = opts.tab;
+          const S3 = vstate("sched", C, () => ({ tab: C.schedules.length ? "sched" : "alarm", q: "", bsort: "inst" }));
+          if (opts.tab) S3.tab = opts.tab;
           root.appendChild(pageHead("Zeit & Meldungen", stationSub(C)));
           const tabs = [
             ["sched", "Zeitprogramme", C.schedules.length, "clock"],
@@ -5588,8 +5635,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             ["bac", "BACnet", C.bacnet.length, "bacnet"],
             ["hours", "Betriebsstunden", C.hours.length, "hours"]
           ].filter((t) => t[2] || t[0] === "sched" || t[0] === "alarm");
-          root.appendChild(h("div", { class: "pivot" }, tabs.map(([k, l, n, ic]) => h("button", { class: S2.tab === k ? "on" : "", onclick: () => {
-            S2.tab = k;
+          root.appendChild(h("div", { class: "pivot" }, tabs.map(([k, l, n, ic]) => h("button", { class: S3.tab === k ? "on" : "", onclick: () => {
+            S3.tab = k;
             renderAll();
           } }, icon(ic), l, h("span", { class: "badge soft" }, n)))));
           const body = h("div", { class: "page-body", style: { paddingTop: "16px" } });
@@ -5720,7 +5767,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               body.appendChild(g);
             }
           };
-          (T[S2.tab] || T.sched)();
+          (T[S3.tab] || T.sched)();
         }
       });
       SEARCH.add({
@@ -5783,33 +5830,33 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       b.appendChild(h("h4", null, title));
       b.appendChild(h("div", { class: "dlist" }, rows2));
     };
-    const kv = (k, v, cls) => h("div", { class: cls || "" }, h("span", { class: "k" }, k), h("span", { class: "v" }, v));
+    const kv2 = (k, v, cls) => h("div", { class: cls || "" }, h("span", { class: "k" }, k), h("span", { class: "v" }, v));
     const rows = [];
-    rows.push(kv("Art", (KIND_INFO[p.kind] || {}).name + (p.subType ? " · " + p.subType : "")));
-    if (p.module) rows.push(kv(C.format === "DDC3000" ? "Kreis" : "Modul", p.module + (p.moduleType ? " · " + p.moduleType : "")));
-    if (p.paraText && p.paraText !== p.name) rows.push(kv("Text am Wert", p.paraText));
-    if (p.sensorType) rows.push(kv("Fühlertyp", p.sensorType));
-    if (p.declaredKind && p.declaredKind !== p.kind && p.kind !== "frei") rows.push(kv("Deklariert", p.declaredKind));
-    if (p.invert) rows.push(kv("Invertierung", "aktiv (F014)"));
-    if (p.trend) rows.push(kv("Trend", "BACnet Trend-Log aktiv"));
-    if (p.dfltName) rows.push(kv("Klartext", h("span", { class: "pill warn" }, "Standardtext – kein Klartext vergeben")));
+    rows.push(kv2("Art", (KIND_INFO[p.kind] || {}).name + (p.subType ? " · " + p.subType : "")));
+    if (p.module) rows.push(kv2(C.format === "DDC3000" ? "Kreis" : "Modul", p.module + (p.moduleType ? " · " + p.moduleType : "")));
+    if (p.paraText && p.paraText !== p.name) rows.push(kv2("Text am Wert", p.paraText));
+    if (p.sensorType) rows.push(kv2("Fühlertyp", p.sensorType));
+    if (p.declaredKind && p.declaredKind !== p.kind && p.kind !== "frei") rows.push(kv2("Deklariert", p.declaredKind));
+    if (p.invert) rows.push(kv2("Invertierung", "aktiv (F014)"));
+    if (p.trend) rows.push(kv2("Trend", "BACnet Trend-Log aktiv"));
+    if (p.dfltName) rows.push(kv2("Klartext", h("span", { class: "pill warn" }, "Standardtext – kein Klartext vergeben")));
     sec("Allgemein", rows);
     const vr = [];
-    if (p.value.stored) vr.push(kv("Gespeichert", valText(p.value.stored) + (p.value.stored.counter ? "  · Zähler " + p.value.stored.counter : "")));
-    if (p.value.eff && p.value.eff !== p.value.stored) vr.push(kv("Wirksam", valText(p.value.eff)));
-    if (p.value.invalid) vr.push(kv("Status", h("span", { class: "pill err" }, "ungültig (Fühlerbruch/-kurzschluss oder nicht angeschlossen)")));
-    if (p.value.deleted) vr.push(kv("Status", h("span", { class: "pill warn" }, "Wert gelöscht")));
-    if (p.corr && p.corr.num) vr.push(kv("Korrektur", pinCorrText(p)));
+    if (p.value.stored) vr.push(kv2("Gespeichert", valText(p.value.stored) + (p.value.stored.counter ? "  · Zähler " + p.value.stored.counter : "")));
+    if (p.value.eff && p.value.eff !== p.value.stored) vr.push(kv2("Wirksam", valText(p.value.eff)));
+    if (p.value.invalid) vr.push(kv2("Status", h("span", { class: "pill err" }, "ungültig (Fühlerbruch/-kurzschluss oder nicht angeschlossen)")));
+    if (p.value.deleted) vr.push(kv2("Status", h("span", { class: "pill warn" }, "Wert gelöscht")));
+    if (p.corr && p.corr.num) vr.push(kv2("Korrektur", pinCorrText(p)));
     sec("Wert", vr);
     const extra = (pred) => {
-      for (const X of PIN_SECTIONS.list(pred)) safely("Abschnitt " + X.id, () => X.render(C, p, sec, kv));
+      for (const X of PIN_SECTIONS.list(pred)) safely("Abschnitt " + X.id, () => X.render(C, p, sec, kv2));
     };
     extra((X) => X.order < 50);
     if (p.sources.length) sec("Quelle (wird angesteuert von)", p.sources.map((e) => edgeRow(C, e, "from")));
     if (p.consumers.length) sec("Verwendet von (" + p.consumers.length + ")", p.consumers.map((e) => edgeRow(C, e, "to")));
-    if (p.bacnet.length) sec("BACnet", p.bacnet.map((x) => kv(x.blabel, h("span", null, h("span", { class: "mono" }, x.inst || "–"), x.cov ? h("small", null, "COV-Inkrement " + x.cov) : null, x.text ? h("small", null, x.text) : null))));
-    if (p.alarms.length) sec("Meldungen", p.alarms.map((fo) => kv("FSelMO", [foVal(fo, "1"), foVal(fo, "102") ? "Prio " + foVal(fo, "102") : "", foVal(fo, "6")].filter(Boolean).join(" · ") || fo.addr)));
-    if (p.funcs.length) sec("Funktionen", p.funcs.filter((f) => !/^FB_/.test(f.type) || f.type === "FB_TR").map((f) => kv(f.type, h("span", null, f.label, f.paras.length ? h("small", null, f.paras.join(" · ")) : null))));
+    if (p.bacnet.length) sec("BACnet", p.bacnet.map((x) => kv2(x.blabel, h("span", null, h("span", { class: "mono" }, x.inst || "–"), x.cov ? h("small", null, "COV-Inkrement " + x.cov) : null, x.text ? h("small", null, x.text) : null))));
+    if (p.alarms.length) sec("Meldungen", p.alarms.map((fo) => kv2("FSelMO", [foVal(fo, "1"), foVal(fo, "102") ? "Prio " + foVal(fo, "102") : "", foVal(fo, "6")].filter(Boolean).join(" · ") || fo.addr)));
+    if (p.funcs.length) sec("Funktionen", p.funcs.filter((f) => !/^FB_/.test(f.type) || f.type === "FB_TR").map((f) => kv2(f.type, h("span", null, f.label, f.paras.length ? h("small", null, f.paras.join(" · ")) : null))));
     const fs = C.findings.filter((f) => f.ref && (f.ref.pin === p.uid || f.ref.node === p.nodeId));
     if (fs.length) {
       b.appendChild(h("h4", null, "Befunde"));
@@ -5899,18 +5946,18 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         order: 120,
         needsC: true,
         render(root, C, opts) {
-          const S2 = vstate("points", C, () => ({ q: "", kinds: /* @__PURE__ */ new Set(["AE", "AA", "BE", "BA"]), mod: null, flag: "", sort: { k: "klemme", dir: 1 }, sel: null }));
+          const S3 = vstate("points", C, () => ({ q: "", kinds: /* @__PURE__ */ new Set(["AE", "AA", "BE", "BA"]), mod: null, flag: "", sort: { k: "klemme", dir: 1 }, sel: null }));
           if (opts.pin) {
-            S2.sel = opts.pin;
+            S3.sel = opts.pin;
             const p = pinOf(C, opts.pin);
             if (p) {
-              if (!S2.kinds.has(p.kind)) S2.kinds.add(p.kind);
-              if (S2.mod && S2.mod !== p.module) S2.mod = null;
-              S2.q = "";
+              if (!S3.kinds.has(p.kind)) S3.kinds.add(p.kind);
+              if (S3.mod && S3.mod !== p.module) S3.mod = null;
+              S3.q = "";
             }
           }
           if (opts.mod) {
-            S2.mod = opts.mod;
+            S3.mod = opts.mod;
           }
           let ctx = pinCtx(C);
           root.appendChild(pageHead("Datenpunkte", stationSub(C), [
@@ -5925,8 +5972,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           const mods = C.modules.filter((m) => m.pinCount);
           const railItem = (key, label, small, cnt2) => h(
             "div",
-            { class: "rail-item" + (S2.mod === key ? " on" : ""), onclick: () => {
-              S2.mod = key;
+            { class: "rail-item" + (S3.mod === key ? " on" : ""), onclick: () => {
+              S3.mod = key;
               renderAll();
             } },
             h("div", { class: "lbl" }, label, small ? h("small", null, small) : null),
@@ -5941,22 +5988,22 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           const cnt = h("span", { class: "muted small" });
           const kc = {};
           C.pins.forEach((p) => {
-            if (!S2.mod || p.module === S2.mod) kc[p.kind] = (kc[p.kind] || 0) + 1;
+            if (!S3.mod || p.module === S3.mod) kc[p.kind] = (kc[p.kind] || 0) + 1;
           });
           const flags = PIN_FILTERS.list((F) => !F.show || safely("Filter " + F.id, () => F.show(C, ctx), false));
-          if (S2.flag && !flags.some((F) => F.id === S2.flag)) S2.flag = "";
+          if (S3.flag && !flags.some((F) => F.id === S3.flag)) S3.flag = "";
           const cmd = h(
             "div",
             { class: "cmdbar" },
-            searchBox("Klemme, Bezeichnung, Quelle …", S2.q, (v) => {
-              S2.q = v;
+            searchBox("Klemme, Bezeichnung, Quelle …", S3.q, (v) => {
+              S3.q = v;
               drawTable();
             }, "300px"),
             h("span", { class: "sep" }),
             ...["AE", "AA", "BE", "BA", "frei"].map((k) => h(
               "span",
-              { class: "chip" + (S2.kinds.has(k) ? " on" : ""), title: (KIND_INFO[k] || {}).name, onclick: (e) => {
-                S2.kinds.has(k) ? S2.kinds.delete(k) : S2.kinds.add(k);
+              { class: "chip" + (S3.kinds.has(k) ? " on" : ""), title: (KIND_INFO[k] || {}).name, onclick: (e) => {
+                S3.kinds.has(k) ? S3.kinds.delete(k) : S3.kinds.add(k);
                 e.currentTarget.classList.toggle("on");
                 drawTable();
               } },
@@ -5965,8 +6012,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               h("span", { class: "n" }, kc[k] || 0)
             )),
             h("span", { class: "sep" }),
-            selectEl([["", "Alle Datenpunkte"], ...flags.map((F) => [F.id, F.label])], S2.flag, (v) => {
-              S2.flag = v;
+            selectEl([["", "Alle Datenpunkte"], ...flags.map((F) => [F.id, F.label])], S3.flag, (v) => {
+              S3.flag = v;
               drawTable();
             }, "sm"),
             h("span", { class: "grow" }),
@@ -5975,16 +6022,16 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           center.appendChild(cmd);
           const wrap = h("div", { class: "grid-wrap" });
           center.appendChild(wrap);
-          const drawer = h("div", { class: "drawer", hidden: !S2.sel });
+          const drawer = h("div", { class: "drawer", hidden: !S3.sel });
           split.appendChild(drawer);
           function filtered() {
             ctx = pinCtx(C);
-            const q = norm(S2.q);
-            let list = C.pins.filter((p) => S2.kinds.has(p.kind) && (!S2.mod || p.module === S2.mod));
+            const q = norm(S3.q);
+            let list = C.pins.filter((p) => S3.kinds.has(p.kind) && (!S3.mod || p.module === S3.mod));
             if (q) list = list.filter((p) => norm([p.klemme, p.name, p.paraText, p.kind, p.subType, pinValue(p), p.sources.map((e) => edgeLabel(C, e)).join(" "), pinBac(p)].join(" ")).includes(q));
-            const F = S2.flag && PIN_FILTERS.get(S2.flag);
+            const F = S3.flag && PIN_FILTERS.get(S3.flag);
             if (F) list = list.filter((p) => safely("Filter " + F.id, () => F.test(p, ctx, C), false));
-            const col = PIN_COLUMNS.get(S2.sort.k), d = S2.sort.dir;
+            const col = PIN_COLUMNS.get(S3.sort.k), d = S3.sort.dir;
             const key = col && col.sort ? (p) => col.sort(p, ctx) : (p) => p.klemme;
             const keyed = list.map((p) => [key(p), p]);
             keyed.sort((a, b) => {
@@ -5999,12 +6046,12 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             return h(
               "th",
               { class: "sort " + (col.cls || ""), title, onclick: () => {
-                if (S2.sort.k === col.id) S2.sort.dir *= -1;
-                else S2.sort = { k: col.id, dir: 1 };
+                if (S3.sort.k === col.id) S3.sort.dir *= -1;
+                else S3.sort = { k: col.id, dir: 1 };
                 drawTable();
               } },
               col.label,
-              S2.sort.k === col.id ? h("span", { class: "arr" }, S2.sort.dir > 0 ? "▲" : "▼") : null
+              S3.sort.k === col.id ? h("span", { class: "arr" }, S3.sort.dir > 0 ? "▲" : "▼") : null
             );
           }
           function drawTable() {
@@ -6022,7 +6069,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             t.appendChild(tb);
             wrap.appendChild(t);
             const row = (p) => {
-              const tr = h("tr", { class: "click" + (S2.sel === p.uid ? " on" : "") + (p.kind === "frei" ? " dim" : ""), "data-uid": p.uid });
+              const tr = h("tr", { class: "click" + (S3.sel === p.uid ? " on" : "") + (p.kind === "frei" ? " dim" : ""), "data-uid": p.uid });
               for (const X of cols) {
                 const v = safely("Spalte " + X.id, () => X.cell(C, p, ctx), null);
                 const isTd = v && typeof v === "object" && "td" in v;
@@ -6033,12 +6080,12 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             tb.addEventListener("click", (e) => {
               const tr = e.target.closest("tr[data-uid]");
               if (!tr || e.defaultPrevented) return;
-              S2.sel = tr.dataset.uid;
+              S3.sel = tr.dataset.uid;
               $$("tr.on", tb).forEach((x) => x.classList.remove("on"));
               tr.classList.add("on");
               drawDrawer();
             });
-            const selIdx = S2.sel ? list.findIndex((p) => p.uid === S2.sel) : -1;
+            const selIdx = S3.sel ? list.findIndex((p) => p.uid === S3.sel) : -1;
             lazyAppend(tb, list, row, { first: 120, until: selIdx >= 0 ? selIdx + 20 : null, scroller: wrap });
             const on2 = $("tr.on", tb);
             if (on2 && opts.pin) {
@@ -6050,7 +6097,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
           }
           function drawDrawer() {
-            const p = pinOf(C, S2.sel);
+            const p = pinOf(C, S3.sel);
             drawer.innerHTML = "";
             if (!p) {
               drawer.hidden = true;
@@ -6058,7 +6105,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
             drawer.hidden = false;
             drawer.appendChild(pinDetail(C, p, () => {
-              S2.sel = null;
+              S3.sel = null;
               drawer.hidden = true;
               $$("tr.on", wrap).forEach((x) => x.classList.remove("on"));
             }));
@@ -6139,11 +6186,11 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         ["att", "mit Funktionen / Anhang", (p) => p.funcs.length || p.alarms.length || p.bacnet.length || p.invert]
       ].forEach(([id, label, test], i) => PIN_FILTERS.add({ id, label, order: 10 + i * 10, test }));
       PIN_FILTERS.add({ id: "live", label: "mit Live-Wert", order: 95, show: (C, ctx) => !!ctx.live, test: (p, ctx, C) => !!liveOfPin(C, p) });
-      PIN_SECTIONS.add({ id: "live", order: 15, render(C, p, sec, kv) {
+      PIN_SECTIONS.add({ id: "live", order: 15, render(C, p, sec, kv2) {
         const f = livePinText(C, p);
         if (!f) return;
         const L = liveInfo(C.cid);
-        sec("Live", [kv("Wert", h("span", { class: f.cls }, f.t)), kv("Quelle", L.label + (L.ip ? " · " + L.ip : "") + " · Stand " + L.stamp)]);
+        sec("Live", [kv2("Wert", h("span", { class: f.cls }, f.t)), kv2("Quelle", L.label + (L.ip ? " · " + L.ip : "") + " · Stand " + L.stamp)]);
       } });
       SEARCH.add({
         id: "klemmen",
@@ -6255,11 +6302,11 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   function buildChain(C, target, dir, maxDepth, maxNodes) {
     const lvlOf = /* @__PURE__ */ new Map([[target, 0]]);
     const levels = [];
-    let cur = [target], d = 0, cut = false;
-    while (cur.length && d <= maxDepth) {
-      levels.push(cur.slice());
+    let cur2 = [target], d = 0, cut = false;
+    while (cur2.length && d <= maxDepth) {
+      levels.push(cur2.slice());
       const next = [];
-      for (const id of cur) {
+      for (const id of cur2) {
         const list = dir === "up" ? edgesIn(C, id) : edgesOut(C, id);
         for (const e of list) {
           const far = dir === "up" ? e.from : e.to;
@@ -6273,9 +6320,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           if (!(fn && isSysNode(fn) && fn.type !== "SYS")) next.push(far);
         }
       }
-      cur = next;
+      cur2 = next;
       d++;
-      if (d > maxDepth && cur.length) cut = true;
+      if (d > maxDepth && cur2.length) cut = true;
     }
     const edges = C.edges.filter((e) => lvlOf.has(e.from) && lvlOf.has(e.to) && (dir === "up" ? lvlOf.get(e.from) > lvlOf.get(e.to) : lvlOf.get(e.to) > lvlOf.get(e.from)));
     return { target, dir, levels, nodes: lvlOf, edges, cut };
@@ -6614,7 +6661,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         needsC: true,
         compact: true,
         render(root, C, opts) {
-          const S2 = vstate("program", C, () => ({
+          const S3 = vstate("program", C, () => ({
             vis: defaultVis(C),
             sel: null,
             mode: "plan",
@@ -6633,39 +6680,39 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           let center = null;
           if (opts.node && C.nodes.has(opts.node)) {
             const n = C.nodes.get(opts.node);
-            S2.sel = n.id;
+            S3.sel = n.id;
             center = n.id;
             if (opts.chain) {
-              S2.mode = "chain";
-              S2.chain = { target: n.id, dir: opts.chain };
-              S2.cview = null;
-              S2.tab = "diag";
+              S3.mode = "chain";
+              S3.chain = { target: n.id, dir: opts.chain };
+              S3.cview = null;
+              S3.tab = "diag";
             } else {
-              S2.mode = "plan";
-              if (!S2.vis.has(n.gKey) && !(n.isPin && opts.add)) {
-                if (opts.add) S2.vis.add(n.gKey);
-                else S2.vis = /* @__PURE__ */ new Set([n.gKey]);
-                S2.view = null;
+              S3.mode = "plan";
+              if (!S3.vis.has(n.gKey) && !(n.isPin && opts.add)) {
+                if (opts.add) S3.vis.add(n.gKey);
+                else S3.vis = /* @__PURE__ */ new Set([n.gKey]);
+                S3.view = null;
               }
               const pk = programTree(C).find((p) => p.groups.some((g) => g.key === n.gKey));
-              if (pk) S2.open.add(pk.key);
+              if (pk) S3.open.add(pk.key);
             }
           }
           root.appendChild(pageHead("Programm & Wirkkette", stationSub(C), [
             h(
               "div",
               { class: "seg" },
-              h("button", { class: S2.mode === "plan" ? "on" : "", onclick: () => {
-                S2.mode = "plan";
+              h("button", { class: S3.mode === "plan" ? "on" : "", onclick: () => {
+                S3.mode = "plan";
                 renderAll();
               } }, icon("flow"), "Plan"),
-              h("button", { class: S2.mode === "chain" ? "on" : "", onclick: () => {
-                if (!S2.chain) {
-                  if (!S2.sel) return toast("Erst einen Baustein auswählen – dann zeigt die Wirkkette, wovon er abhängt oder worauf er wirkt.", "inf");
-                  S2.chain = { target: S2.sel, dir: "up" };
+              h("button", { class: S3.mode === "chain" ? "on" : "", onclick: () => {
+                if (!S3.chain) {
+                  if (!S3.sel) return toast("Erst einen Baustein auswählen – dann zeigt die Wirkkette, wovon er abhängt oder worauf er wirkt.", "inf");
+                  S3.chain = { target: S3.sel, dir: "up" };
                 }
-                S2.mode = "chain";
-                S2.tab = "diag";
+                S3.mode = "chain";
+                S3.tab = "diag";
                 renderAll();
               } }, icon("target"), "Wirkkette")
             )
@@ -6677,9 +6724,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           const rail = h("div", { class: "rail", style: { width: "260px", padding: "0" } });
           split.appendChild(rail);
           const treeBox = h("div", { class: "tree" });
-          const tq = h("input", { type: "search", placeholder: "Gruppe filtern …", value: S2.q });
+          const tq = h("input", { type: "search", placeholder: "Gruppe filtern …", value: S3.q });
           tq.addEventListener("input", () => {
-            S2.q = tq.value;
+            S3.q = tq.value;
             drawTree();
           });
           rail.appendChild(h(
@@ -6690,52 +6737,52 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               "div",
               { class: "row", style: { marginTop: "8px", gap: "4px" } },
               btn("Alle", null, () => {
-                S2.vis = new Set(programTree(C).filter((p) => p.kind === 2).flatMap((p) => p.groups.map((g) => g.key)));
-                S2.view = null;
-                S2.mode = "plan";
+                S3.vis = new Set(programTree(C).filter((p) => p.kind === 2).flatMap((p) => p.groups.map((g) => g.key)));
+                S3.view = null;
+                S3.mode = "plan";
                 renderAll();
               }, "sm", "Alle Anlagen zeigen (ohne System)"),
               btn("Keine", null, () => {
-                S2.vis = /* @__PURE__ */ new Set();
-                S2.mode = "plan";
+                S3.vis = /* @__PURE__ */ new Set();
+                S3.mode = "plan";
                 renderAll();
               }, "sm"),
               h("span", { class: "grow" }),
-              h("span", { class: "small muted" }, S2.vis.size + " sichtbar")
+              h("span", { class: "small muted" }, S3.vis.size + " sichtbar")
             )
           ));
           rail.appendChild(treeBox);
           function drawTree() {
             treeBox.innerHTML = "";
-            const q = norm(S2.q);
+            const q = norm(S3.q);
             for (const P of programTree(C)) {
               const gs = P.groups.filter((g) => !q || norm(P.label + " " + groupLabel(C, g) + " " + g.key).includes(q));
               if (!gs.length) continue;
-              const open2 = S2.open.has(P.key) || !!q;
-              const allVis = gs.every((g) => S2.vis.has(g.key)), anyVis = gs.some((g) => S2.vis.has(g.key));
+              const open2 = S3.open.has(P.key) || !!q;
+              const allVis = gs.every((g) => S3.vis.has(g.key)), anyVis = gs.some((g) => S3.vis.has(g.key));
               const pSev = maxSev(gs.flatMap((g) => g.nodes.map((id) => C.nodeSev.get(id))));
               const row = h(
                 "div",
                 { class: "tree-row" + (open2 ? " open" : "") },
                 h("span", { class: "tw", onclick: (e) => {
                   e.stopPropagation();
-                  open2 ? S2.open.delete(P.key) : S2.open.add(P.key);
+                  open2 ? S3.open.delete(P.key) : S3.open.add(P.key);
                   drawTree();
                 } }, icon("chev")),
                 h("span", { class: "lbl", style: { fontWeight: 600 }, title: P.label, onclick: () => {
-                  S2.vis = new Set(gs.map((g) => g.key));
-                  S2.mode = "plan";
-                  S2.view = null;
-                  S2.open.add(P.key);
+                  S3.vis = new Set(gs.map((g) => g.key));
+                  S3.mode = "plan";
+                  S3.view = null;
+                  S3.open.add(P.key);
                   renderAll();
                 } }, P.label),
                 pSev ? h("span", { class: "sevdot " + pSev }) : null,
                 h("span", { class: "cnt" }, gs.reduce((s2, g) => s2 + g.nodes.length, 0)),
                 h("span", { class: "vis" + (anyVis ? " on" : ""), title: allVis ? "ausblenden" : "einblenden", onclick: (e) => {
                   e.stopPropagation();
-                  gs.forEach((g) => allVis ? S2.vis.delete(g.key) : S2.vis.add(g.key));
-                  S2.mode = "plan";
-                  S2.view = null;
+                  gs.forEach((g) => allVis ? S3.vis.delete(g.key) : S3.vis.add(g.key));
+                  S3.mode = "plan";
+                  S3.view = null;
                   renderAll();
                 } }, icon(anyVis ? "eye" : "eyeoff"))
               );
@@ -6743,24 +6790,24 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               if (!open2) continue;
               const kidsBox = h("div", { class: "tree-kids" });
               for (const g of gs) {
-                const vis = S2.vis.has(g.key);
+                const vis = S3.vis.has(g.key);
                 const gSev = maxSev(g.nodes.map((id) => C.nodeSev.get(id)));
                 kidsBox.appendChild(h(
                   "div",
-                  { class: "tree-row" + (vis && S2.vis.size === 1 ? " on" : ""), title: g.key },
+                  { class: "tree-row" + (vis && S3.vis.size === 1 ? " on" : ""), title: g.key },
                   h("span", { class: "lbl", onclick: () => {
-                    S2.vis = /* @__PURE__ */ new Set([g.key]);
-                    S2.mode = "plan";
-                    S2.view = null;
+                    S3.vis = /* @__PURE__ */ new Set([g.key]);
+                    S3.mode = "plan";
+                    S3.view = null;
                     renderAll();
                   } }, groupLabel(C, g), g.ghostGroup ? h("span", { class: "faint" }, " (fehlt)") : null),
                   gSev ? h("span", { class: "sevdot " + gSev }) : null,
                   h("span", { class: "cnt" }, g.nodes.length),
                   h("span", { class: "vis" + (vis ? " on" : ""), onclick: (e) => {
                     e.stopPropagation();
-                    vis ? S2.vis.delete(g.key) : S2.vis.add(g.key);
-                    S2.mode = "plan";
-                    S2.view = null;
+                    vis ? S3.vis.delete(g.key) : S3.vis.add(g.key);
+                    S3.mode = "plan";
+                    S3.view = null;
                     renderAll();
                   } }, icon(vis ? "eye" : "eyeoff"))
                 ));
@@ -6784,11 +6831,11 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           const world = s("g", null, svg);
           const panel = h("div", { class: "drawer", style: { width: "400px", position: "relative" } });
           split.appendChild(panel);
-          const viewKey = S2.mode === "chain" ? "cview" : "view";
+          const viewKey = S3.mode === "chain" ? "cview" : "view";
           const V = { x: 0, y: 0, k: 1 };
           const apply = () => {
             world.setAttribute("transform", `translate(${V.x},${V.y}) scale(${V.k})`);
-            S2[viewKey] = { x: V.x, y: V.y, k: V.k };
+            S3[viewKey] = { x: V.x, y: V.y, k: V.k };
           };
           let L = null;
           canvas.addEventListener("wheel", (e) => {
@@ -6816,8 +6863,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             apply();
           };
           const onUp = () => {
-            if (pan && !pan.moved && S2.mode === "plan" && S2.sel) {
-              S2.sel = null;
+            if (pan && !pan.moved && S3.mode === "plan" && S3.sel) {
+              S3.sel = null;
               highlight();
               drawPanel();
             }
@@ -6875,7 +6922,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           function buildPlan() {
             world.innerHTML = "";
             const vis = /* @__PURE__ */ new Set();
-            for (const gk of S2.vis) {
+            for (const gk of S3.vis) {
               const g = C.groups.get(gk);
               if (g) g.nodes.forEach((id) => vis.add(id));
             }
@@ -6888,9 +6935,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               const g = C.groups.get(n.gKey);
               if (isSysNode(n) && !(g && groupIsSystem(C, g))) vis.delete(id);
               else if (n.isPin && n.pin && n.pin.kind === "frei" && !edgesIn(C, id).length && !edgesOut(C, id).length) vis.delete(id);
-              else if (S2.orphans && !edgesIn(C, id).length && !edgesOut(C, id).length) vis.delete(id);
+              else if (S3.orphans && !edgesIn(C, id).length && !edgesOut(C, id).length) vis.delete(id);
             }
-            if (S2.withPins) {
+            if (S3.withPins) {
               const extra = [];
               for (const id of vis) {
                 for (const e of edgesIn(C, id)) {
@@ -7026,7 +7073,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               const b = boxes.get(n.id);
               b.x = G.x + b.rx;
               b.y = G.y + b.ry;
-              const p = S2.pos.get(n.id);
+              const p = S3.pos.get(n.id);
               if (p) {
                 b.x = p.x;
                 b.y = p.y;
@@ -7093,9 +7140,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
                 const hit = s("path", { d, class: "ehit" }, el);
                 hit.addEventListener("mousemove", (ev) => showTip(ev, edgeTipHtml(e)));
                 hit.addEventListener("mouseleave", hideTip);
-                hit.addEventListener("click", () => selectNode(e.from === S2.sel ? e.to : e.from, true));
+                hit.addEventListener("click", () => selectNode(e.from === S3.sel ? e.to : e.from, true));
                 edgeEls.push({ e, p, hit });
-                if (S2.labels && (e.fromRest || e.transform)) {
+                if (S3.labels && (e.fromRest || e.transform)) {
                   const t = s("text", { x: b.x - 6, y: y2 - 3, class: "elbl", "text-anchor": "end" }, el);
                   t.textContent = trunc((e.fromRest ? "/" + e.fromRest : "") + (isInvertedEdge(e) ? " INV" : ""), 22);
                 }
@@ -7173,7 +7220,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               const up = () => {
                 window.removeEventListener("mousemove", mv);
                 window.removeEventListener("mouseup", up);
-                if (drag.moved) S2.pos.set(n.id, { x: b.x, y: b.y });
+                if (drag.moved) S3.pos.set(n.id, { x: b.x, y: b.y });
                 else selectNode(n.id, false);
                 drag = null;
               };
@@ -7196,8 +7243,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
           }
           function highlight() {
-            if (S2.mode !== "plan") return;
-            const sel = S2.sel && L && L.boxes.has(S2.sel) ? S2.sel : null;
+            if (S3.mode !== "plan") return;
+            const sel = S3.sel && L && L.boxes.has(S3.sel) ? S3.sel : null;
             const near = /* @__PURE__ */ new Set();
             if (sel) {
               near.add(sel);
@@ -7217,8 +7264,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
           }
           function selectNode(id, centerIt) {
-            S2.sel = id;
-            if (S2.mode === "plan") highlight();
+            S3.sel = id;
+            if (S3.mode === "plan") highlight();
             else markChain();
             drawPanel();
             if (centerIt) centerOn(id);
@@ -7226,14 +7273,14 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           function focusNode(id) {
             const n = C.nodes.get(id);
             if (!n) return;
-            if (S2.mode === "chain") {
+            if (S3.mode === "chain") {
               if (L && L.boxes.has(id)) return selectNode(id, true);
-              S2.sel = id;
-              S2.mode = "plan";
+              S3.sel = id;
+              S3.mode = "plan";
             }
             if (L && L.boxes.has(id)) return selectNode(id, true);
             if (n.isPin) {
-              S2.sel = id;
+              S3.sel = id;
               highlight();
               drawPanel();
               return;
@@ -7241,21 +7288,21 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             go("program", { node: id, add: true });
           }
           function startChain(id, dir) {
-            S2.chain = { target: id, dir };
-            S2.sel = id;
-            S2.mode = "chain";
-            S2.cview = null;
-            S2.tab = "diag";
+            S3.chain = { target: id, dir };
+            S3.sel = id;
+            S3.mode = "chain";
+            S3.cview = null;
+            S3.tab = "diag";
             renderAll();
           }
           let CH = null;
           function buildChainLayout() {
             world.innerHTML = "";
-            if (!S2.chain || !C.nodes.has(S2.chain.target)) {
+            if (!S3.chain || !C.nodes.has(S3.chain.target)) {
               L = null;
               return false;
             }
-            CH = buildChain(C, S2.chain.target, S2.chain.dir, 10, 140);
+            CH = buildChain(C, S3.chain.target, S3.chain.dir, 10, 140);
             const boxes = /* @__PURE__ */ new Map();
             const maxL = CH.levels.length - 1;
             const colH = [];
@@ -7263,10 +7310,10 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               let y = 50;
               for (const id of ids) {
                 const n = C.nodes.get(id);
-                const rows = cardRows(C, n, S2.allRows, CH);
+                const rows = cardRows(C, n, S3.allRows, CH);
                 const nameH = n.name ? 16 : 0, fH = n.formula ? 16 : 0;
                 const hgt = PG.CHEAD + nameH + fH + rows.length * PG.CROW + 10;
-                const x = (S2.chain.dir === "up" ? maxL - lvl : lvl) * (PG.CW + PG.CGX);
+                const x = (S3.chain.dir === "up" ? maxL - lvl : lvl) * (PG.CW + PG.CGX);
                 boxes.set(id, { id, rows, x, y, w: PG.CW, h: hgt, lvl, nameH, fH, outY: 17 });
                 y += hgt + PG.CGY;
               }
@@ -7289,9 +7336,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             edgeEls = [];
             nodeEls = /* @__PURE__ */ new Map();
             for (let lvl = 0; lvl <= maxL; lvl++) {
-              const x = (S2.chain.dir === "up" ? maxL - lvl : lvl) * (PG.CW + PG.CGX);
+              const x = (S3.chain.dir === "up" ? maxL - lvl : lvl) * (PG.CW + PG.CGX);
               const t = s("text", { x, y: 26, class: "lvl" }, ll);
-              t.textContent = lvl === 0 ? "★ ZIEL" : (S2.chain.dir === "up" ? "QUELLEN · STUFE " : "WIRKUNG · STUFE ") + lvl;
+              t.textContent = lvl === 0 ? "★ ZIEL" : (S3.chain.dir === "up" ? "QUELLEN · STUFE " : "WIRKUNG · STUFE ") + lvl;
             }
             for (const e of CH.edges) {
               const a = L.boxes.get(e.from), b = L.boxes.get(e.to);
@@ -7299,7 +7346,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               const ri = b.rows.findIndex((r) => !r.isOut && r.addr === e.toPara && (r.sub || "") === (e.toSub || ""));
               const y2 = ri >= 0 ? rowY(b, ri) : b.y + b.h / 2;
               const role = ri >= 0 ? b.rows[ri].role : "";
-              const cls = "e" + (isInvertedEdge(e) ? " inv" : role === "release" ? " gate" : role === "block" ? " blk" : e.to === S2.chain.target || e.from === S2.chain.target ? " hot" : "");
+              const cls = "e" + (isInvertedEdge(e) ? " inv" : role === "release" ? " gate" : role === "block" ? " blk" : e.to === S3.chain.target || e.from === S3.chain.target ? " hot" : "");
               const d = edgeD(a, b, y2);
               const p = s("path", { d, class: cls, "marker-end": "url(#ahN)" }, el);
               const hit = s("path", { d, class: "ehit" }, el);
@@ -7309,7 +7356,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
             for (const [id, b] of L.boxes) {
               const n = C.nodes.get(id);
-              const g = s("g", { class: "card-c nd" + (id === S2.chain.target ? " target" : "") + (n.ghost ? " ghost" : "") + (n.isPin && n.pin ? " pin " + n.pin.kind : ""), transform: `translate(${b.x},${b.y})` }, nl);
+              const g = s("g", { class: "card-c nd" + (id === S3.chain.target ? " target" : "") + (n.ghost ? " ghost" : "") + (n.isPin && n.pin ? " pin " + n.pin.kind : ""), transform: `translate(${b.x},${b.y})` }, nl);
               s("rect", { class: "b", width: b.w, height: b.h, rx: 6 }, g);
               s("rect", { class: "hd", width: b.w - 2, height: PG.CHEAD - 6, x: 1, y: 1, rx: 5 }, g);
               const ad = s("text", { x: 10, y: 16, class: "ad" }, g);
@@ -7346,37 +7393,37 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               const sev = C.nodeSev.get(id);
               if (sev) s("circle", { cx: b.w - 2, cy: 2, r: 5, class: "sevmark " + sev }, g);
               g.addEventListener("click", () => selectNode(id, false));
-              g.addEventListener("dblclick", () => startChain(id, S2.chain.dir));
+              g.addEventListener("dblclick", () => startChain(id, S3.chain.dir));
               nodeEls.set(id, g);
             }
             markChain();
           }
           function markChain() {
-            for (const [id, g] of nodeEls) g.classList.toggle("sel", id === S2.sel && id !== (S2.chain && S2.chain.target));
+            for (const [id, g] of nodeEls) g.classList.toggle("sel", id === S3.sel && id !== (S3.chain && S3.chain.target));
           }
           const ov = h("div", { class: "overlay-tl" });
           canvas.appendChild(ov);
           let ok;
-          if (S2.mode === "chain") {
+          if (S3.mode === "chain") {
             ok = buildChainLayout();
             if (ok) {
-              const t = C.nodes.get(S2.chain.target);
+              const t = C.nodes.get(S3.chain.target);
               ov.appendChild(h(
                 "div",
                 { class: "chainbar" },
                 btn(null, "left", () => {
-                  S2.mode = "plan";
+                  S3.mode = "plan";
                   renderAll();
                 }, "subtle sm", "Zurück zum Plan"),
-                h("div", null, h("b", null, "Wirkkette " + (S2.chain.dir === "up" ? "← Ursachen" : "→ Wirkung") + ": " + t.addr), " ", h("span", { class: "m" }, trunc(t.name || TYPE_NAMES[t.type] || "", 40) + " · " + CH.nodes.size + " Bausteine · " + CH.edges.length + " Verknüpfungen" + (CH.cut ? " · gekürzt" : ""))),
+                h("div", null, h("b", null, "Wirkkette " + (S3.chain.dir === "up" ? "← Ursachen" : "→ Wirkung") + ": " + t.addr), " ", h("span", { class: "m" }, trunc(t.name || TYPE_NAMES[t.type] || "", 40) + " · " + CH.nodes.size + " Bausteine · " + CH.edges.length + " Verknüpfungen" + (CH.cut ? " · gekürzt" : ""))),
                 h(
                   "div",
                   { class: "seg" },
-                  h("button", { class: S2.chain.dir === "up" ? "on" : "", title: "Was beeinflusst diesen Baustein?", onclick: () => startChain(S2.chain.target, "up") }, icon("left"), "Ursachen"),
-                  h("button", { class: S2.chain.dir === "down" ? "on" : "", title: "Worauf wirkt dieser Baustein?", onclick: () => startChain(S2.chain.target, "down") }, "Wirkung", icon("right"))
+                  h("button", { class: S3.chain.dir === "up" ? "on" : "", title: "Was beeinflusst diesen Baustein?", onclick: () => startChain(S3.chain.target, "up") }, icon("left"), "Ursachen"),
+                  h("button", { class: S3.chain.dir === "down" ? "on" : "", title: "Worauf wirkt dieser Baustein?", onclick: () => startChain(S3.chain.target, "down") }, "Wirkung", icon("right"))
                 ),
-                chk("alle Parameter", S2.allRows, (v) => {
-                  S2.allRows = v;
+                chk("alle Parameter", S3.allRows, (v) => {
+                  S3.allRows = v;
                   renderAll();
                 })
               ));
@@ -7387,42 +7434,42 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
               "div",
               { class: "chainbar" },
               h("span", { class: "m" }, L ? L.vis.size + " Bausteine · Doppelklick öffnet die Wirkkette" : ""),
-              chk("Klemmen einblenden", S2.withPins, (v) => {
-                S2.withPins = v;
-                S2.view = null;
+              chk("Klemmen einblenden", S3.withPins, (v) => {
+                S3.withPins = v;
+                S3.view = null;
                 renderAll();
               }),
-              chk("Ausgang-Beschriftung", S2.labels, (v) => {
-                S2.labels = v;
+              chk("Ausgang-Beschriftung", S3.labels, (v) => {
+                S3.labels = v;
                 renderAll();
               }),
-              chk("Unverknüpfte ausblenden", S2.orphans, (v) => {
-                S2.orphans = v;
-                S2.view = null;
+              chk("Unverknüpfte ausblenden", S3.orphans, (v) => {
+                S3.orphans = v;
+                S3.view = null;
                 renderAll();
               })
             ));
           }
-          if (!ok) canvas.appendChild(h("div", { style: { position: "absolute", inset: "70px 0 0 0" } }, emptyState("flow", S2.mode === "chain" ? "Keine Wirkkette" : "Nichts eingeblendet", S2.mode === "chain" ? "Baustein im Plan auswählen und „Wirkkette“ wählen." : "Links eine Anlage oder Gruppe anklicken.")));
+          if (!ok) canvas.appendChild(h("div", { style: { position: "absolute", inset: "70px 0 0 0" } }, emptyState("flow", S3.mode === "chain" ? "Keine Wirkkette" : "Nichts eingeblendet", S3.mode === "chain" ? "Baustein im Plan auswählen und „Wirkkette“ wählen." : "Links eine Anlage oder Gruppe anklicken.")));
           canvas.appendChild(h("div", { class: "note" }, h("span", null, "Ziehen = verschieben · Mausrad = zoomen · Linie: ", h("span", { style: { color: "var(--e-inv)" } }, "rot gestrichelt = invertiert"), " · ", h("span", { style: { color: "var(--e-gate)" } }, "grün = Freigabe"))));
           function drawPanel() {
             panel.innerHTML = "";
-            const id = S2.sel;
-            const showDiag = S2.mode === "chain" && CH;
+            const id = S3.sel;
+            const showDiag = S3.mode === "chain" && CH;
             if (showDiag) {
               panel.appendChild(h(
                 "div",
                 { class: "pivot", style: { padding: "0 12px" } },
-                h("button", { class: S2.tab === "diag" ? "on" : "", onclick: () => {
-                  S2.tab = "diag";
+                h("button", { class: S3.tab === "diag" ? "on" : "", onclick: () => {
+                  S3.tab = "diag";
                   drawPanel();
                 } }, icon("wrench"), "Diagnose"),
-                h("button", { class: S2.tab === "detail" ? "on" : "", onclick: () => {
-                  S2.tab = "detail";
+                h("button", { class: S3.tab === "detail" ? "on" : "", onclick: () => {
+                  S3.tab = "detail";
                   drawPanel();
                 } }, icon("info"), "Details")
               ));
-              if (S2.tab === "diag") {
+              if (S3.tab === "diag") {
                 panel.appendChild(checklist(C, CH, (x) => selectNode(x, true)));
                 return;
               }
@@ -7434,8 +7481,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
             panel.hidden = false;
             panel.appendChild(btn(null, "close", () => {
-              S2.sel = null;
-              if (S2.mode === "plan") highlight();
+              S3.sel = null;
+              if (S3.mode === "plan") highlight();
               else markChain();
               drawPanel();
             }, "subtle sm", "Schließen")).style.cssText = "position:absolute;right:10px;top:" + (showDiag ? "54px" : "10px") + ";z-index:5";
@@ -7447,12 +7494,12 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           drawPanel();
           requestAnimationFrame(() => {
             if (!L) return;
-            const saved = S2[viewKey];
+            const saved = S3[viewKey];
             const r = canvas.getBoundingClientRect();
-            if (S2.mode === "chain" && !saved && S2.chain) {
-              const b = L.boxes.get(S2.chain.target);
+            if (S3.mode === "chain" && !saved && S3.chain) {
+              const b = L.boxes.get(S3.chain.target);
               V.k = Math.min(1, Math.max(0.85, Math.min((r.width - 60) / L.w, (r.height - 90) / L.h)));
-              V.x = L.w * V.k <= r.width - 40 ? (r.width - L.w * V.k) / 2 : S2.chain.dir === "up" ? r.width - (b.x + b.w) * V.k - 40 : 40 - b.x * V.k;
+              V.x = L.w * V.k <= r.width - 40 ? (r.width - L.w * V.k) / 2 : S3.chain.dir === "up" ? r.width - (b.x + b.w) * V.k - 40 : 40 - b.x * V.k;
               V.y = L.h * V.k <= r.height - 70 ? Math.max(56, (r.height - L.h * V.k) / 2 + 20) : r.height / 2 - (b.y + Math.min(b.h, 240) / 2) * V.k;
               apply();
             } else if (center && L.boxes.has(center)) {
@@ -8913,8 +8960,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         if (!f.aks || taken.has(f.p.uid) || f.kind !== x0.feat.kind || lkType(f.segs) !== typ || x0.rej.has(f.p.klemme)) continue;
         const sim = lkSim(x0.feat.words, f.words);
         if (sim < 0.75) continue;
-        const cur = dev.get(f.aks);
-        if (!cur || sim > cur.sim || sim === cur.sim && natCmp(f.p.klemme, cur.f.p.klemme) < 0) dev.set(f.aks, { f, sim });
+        const cur2 = dev.get(f.aks);
+        if (!cur2 || sim > cur2.sim || sim === cur2.sim && natCmp(f.p.klemme, cur2.f.p.klemme) < 0) dev.set(f.aks, { f, sim });
       }
       if (dev.size !== xs.length) continue;
       const ds = [...dev.values()].sort((u, v) => lkNum(u.f.segs) - lkNum(v.f.segs));
@@ -8963,12 +9010,12 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     return pref("lkInfoMode", "klemme");
   }
   function lkDecide(D, isp, x, patch) {
-    const S2 = lkStore(D), k = lkIspKey(isp) + "|" + x.key;
-    const d = Object.assign({}, S2.art[k] || {}, patch);
+    const S3 = lkStore(D), k = lkIspKey(isp) + "|" + x.key;
+    const d = Object.assign({}, S3.art[k] || {}, patch);
     if (d.rej && !d.rej.length) delete d.rej;
     if (!d.none) delete d.none;
-    if (Object.keys(d).length) S2.art[k] = d;
-    else delete S2.art[k];
+    if (Object.keys(d).length) S3.art[k] = d;
+    else delete S3.art[k];
     lkSave(D);
   }
   function lkCommit(D, items) {
@@ -9059,8 +9106,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     let nt = lkPinText(isp, C, p);
     if (tag && !lkWords(nt).some((w) => w.startsWith(lkFold(tag)))) nt += " " + tag;
     wset(a, "artKlartext", nt);
-    const cur = LK_KIND[wtxt(a, "nummer").trim()], want = KIND_INFO[p.kind];
-    if (cur && want && cur !== p.kind) {
+    const cur2 = LK_KIND[wtxt(a, "nummer").trim()], want = KIND_INFO[p.kind];
+    if (cur2 && want && cur2 !== p.kind) {
       wset(a, "nummer", want.nummer);
       wset(a, "artBezeichnung", want.name);
       wset(a, "artLbnr", want.lbnr ? want.nummer : null);
@@ -9110,7 +9157,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     go("wartung", { tab: "link" });
   }
   function wdLinkTab(body, D) {
-    const S2 = D.lk || (D.lk = { sel: null, filter: "offen" });
+    const S3 = D.lk || (D.lk = { sel: null, filter: "offen" });
     const rerender = () => renderAll();
     if (!APP.centrals.length) {
       body.appendChild(h("div", { class: "card", style: { maxWidth: "860px" } }, emptyState(
@@ -9130,7 +9177,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       const L = lkLinks(D, o.isp);
       return Object.assign({}, o, { L, s: lkIspStats(L) });
     });
-    if (!S2.sel || !D.doc.contains(S2.sel)) S2.sel = (all.find((o) => o.s.open || !o.L.C) || all[0]).isp;
+    if (!S3.sel || !D.doc.contains(S3.sel)) S3.sel = (all.find((o) => o.s.open || !o.L.C) || all[0]).isp;
     const T = all.reduce((t, o) => {
       t.total += o.s.total;
       t.on += o.s.on;
@@ -9188,8 +9235,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     const main = h("div", { class: "center wd-main", style: { padding: "16px 20px", overflow: "auto" } });
     split.appendChild(rail);
     split.appendChild(main);
-    if (S2._last !== S2.sel) main.dataset.noRestore = "1";
-    S2._last = S2.sel;
+    if (S3._last !== S3.sel) main.dataset.noRestore = "1";
+    S3._last = S3.sel;
     let lastB = null;
     for (const o of all) {
       if (o.bte !== lastB) {
@@ -9199,9 +9246,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       const dot = !o.L.C ? "err" : o.s.open ? "warn" : "ok";
       rail.appendChild(h(
         "div",
-        { class: "rail-item" + (S2.sel === o.isp ? " on" : ""), onclick: () => {
-          S2.sel = o.isp;
-          S2.flash = null;
+        { class: "rail-item" + (S3.sel === o.isp ? " on" : ""), onclick: () => {
+          S3.sel = o.isp;
+          S3.flash = null;
           rerender();
         } },
         h("span", { class: "sevdot " + dot }),
@@ -9214,9 +9261,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         o.s.open ? h("span", { class: "badge warn" }, o.s.open) : null
       ));
     }
-    lkIspDetail(main, D, all.find((o) => o.isp === S2.sel), S2, rerender);
+    lkIspDetail(main, D, all.find((o) => o.isp === S3.sel), S3, rerender);
   }
-  function lkIspDetail(main, D, o, S2, rerender) {
+  function lkIspDetail(main, D, o, S3, rerender) {
     const { isp, L, s: s2 } = o;
     const C = L.C;
     const man = lkStore(D).isp[lkIspKey(isp)];
@@ -9250,9 +9297,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       ok: rows.filter((r) => LK_ON.has(r.l.st) && !r.l.conflict),
       fehlt: L.missing
     };
-    if (!F[S2.filter]) S2.filter = "offen";
-    const seg = h("div", { class: "seg" }, [["offen", "Offen"], ["alle", "Alle"], ["ok", "Verknüpft"], ["fehlt", "Klemmen ohne Eintrag"]].map(([k, l]) => h("button", { class: S2.filter === k ? "on" : "", onclick: () => {
-      S2.filter = k;
+    if (!F[S3.filter]) S3.filter = "offen";
+    const seg = h("div", { class: "seg" }, [["offen", "Offen"], ["alle", "Alle"], ["ok", "Verknüpft"], ["fehlt", "Klemmen ohne Eintrag"]].map(([k, l]) => h("button", { class: S3.filter === k ? "on" : "", onclick: () => {
+      S3.filter = k;
       rerender();
     } }, l + " (" + (k === "fehlt" ? L.missing.length - L.missingDev.size + (L.missingDev.size ? " · " + L.missingDev.size + " weitere" : "") : F[k].length) + ")")));
     const ispSure = rows.filter((r) => r.l.st === "sicher");
@@ -9262,7 +9309,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       { class: "row", style: { marginBottom: "10px" } },
       seg,
       h("span", { class: "grow" }),
-      ispNone.length && S2.filter !== "fehlt" ? btn("Ohne Treffer → ohne Klemme (" + ispNone.length + ")", "eyeoff", () => {
+      ispNone.length && S3.filter !== "fehlt" ? btn("Ohne Treffer → ohne Klemme (" + ispNone.length + ")", "eyeoff", () => {
         if (!confirm(ispNone.length + " Einträge ohne Treffer als „ohne Klemme“ markieren?\nTypisch für Zähler, LAB-Controller und andere Busgeräte. Die Doku selbst wird dabei nicht verändert.")) return;
         const st = lkStore(D);
         for (const r of ispNone) {
@@ -9278,10 +9325,10 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         rerender();
       }, "accent") : null
     ));
-    if (S2.filter === "fehlt") return lkMissingTable(main, D, isp, L, rerender);
-    const list = F[S2.filter];
+    if (S3.filter === "fehlt") return lkMissingTable(main, D, isp, L, rerender);
+    const list = F[S3.filter];
     if (!list.length) {
-      main.appendChild(emptyState("check", S2.filter === "offen" ? "Alles zugeordnet" : "Keine Einträge", S2.filter === "offen" ? "Für jeden Eintrag dieser ISP gibt es eine sichere oder eingetragene Klemme." : ""));
+      main.appendChild(emptyState("check", S3.filter === "offen" ? "Alles zugeordnet" : "Keine Einträge", S3.filter === "offen" ? "Für jeden Eintrag dieser ISP gibt es eine sichere oder eingetragene Klemme." : ""));
       return;
     }
     const tb = h("tbody");
@@ -9380,7 +9427,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       );
       const tr = h(
         "tr",
-        { class: S2.flash === a ? "flash" : "" },
+        { class: S3.flash === a ? "flash" : "" },
         h(
           "td",
           null,
@@ -9395,10 +9442,10 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       );
       tb.appendChild(tr);
     }
-    if (S2.flash) {
+    if (S3.flash) {
       const r = tb.querySelector("tr.flash");
       if (r) setTimeout(() => r.scrollIntoView({ block: "center" }), 30);
-      S2.flash = null;
+      S3.flash = null;
     }
   }
   function lkMissingTable(main, D, isp, L, rerender) {
@@ -9893,8 +9940,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   }
   function lazySelectEl(options, value, onchange, cls) {
     const s2 = h("select", { class: "in " + (cls || "") });
-    const cur = options().find((o) => String(o[0]) === String(value));
-    s2.appendChild(h("option", { value: cur ? cur[0] : value }, cur ? cur[1] : String(value ?? "")));
+    const cur2 = options().find((o) => String(o[0]) === String(value));
+    s2.appendChild(h("option", { value: cur2 ? cur2[0] : value }, cur2 ? cur2[1] : String(value ?? "")));
     let full = false;
     const fill = () => {
       if (full) return;
@@ -10050,7 +10097,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       { class: "nav-foot" },
       h("div", { class: "nav-sep" }),
       h("div", { class: "nav-head", title: "Alle Daten bleiben auf diesem Rechner." }, h("span", { style: { display: "inline-flex", gap: "6px", alignItems: "center" } }, icon("lock"), "Offline · keine Datenübertragung")),
-      h("div", { class: "nav-head", style: { opacity: ".7" } }, "Version 0.10.0")
+      h("div", { class: "nav-head", style: { opacity: ".7" } }, "Version 0.11.0")
     ));
   }
   function renderTitle() {
@@ -10235,7 +10282,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     return X;
   }
   function globalSearch() {
-    const inp = h("input", { type: "search", placeholder: "Klemme, Baustein, Text suchen …" });
+    const inp2 = h("input", { type: "search", placeholder: "Klemme, Baustein, Text suchen …" });
     let scope = pref("searchScope", "cur");
     const scLabel = () => scope === "all" ? "Alle Zentralen" : "Diese Zentrale";
     const sc = h("button", { class: "scope" + (scope === "all" ? " all" : ""), title: "Suchbereich: nur die gewählte Zentrale oder alle geladenen Zentralen", onmousedown: (e) => {
@@ -10244,21 +10291,21 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       setPref("searchScope", scope);
       sc.textContent = scLabel();
       sc.classList.toggle("all", scope === "all");
-      inp.focus();
+      inp2.focus();
       run();
     } }, scLabel());
-    const wrap = h("div", { class: "tbox tb-search" }, icon("search"), inp, sc, h("span", { class: "kbd" }, "Strg+K"));
+    const wrap = h("div", { class: "tbox tb-search" }, icon("search"), inp2, sc, h("span", { class: "kbd" }, "Strg+K"));
     let pop = null, items = [], idx = 0;
     const close = () => {
       if (pop) pop.remove();
       pop = null;
     };
     const run = () => {
-      const q = norm(inp.value);
+      const q = norm(inp2.value);
       close();
       if (q.length < 2) return;
-      const cur = curC();
-      const cs = scope === "all" ? [cur, ...APP.centrals.filter((c) => c !== cur)].filter(Boolean) : [cur];
+      const cur2 = curC();
+      const cs = scope === "all" ? [cur2, ...APP.centrals.filter((c) => c !== cur2)].filter(Boolean) : [cur2];
       const many = cs.length > 1, cap = many ? 5 : 60;
       const res = [];
       let more = 0, hitSt = 0;
@@ -10277,7 +10324,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         }
         if (tot) hitSt++;
         if (cut && many) res.push({ g: pre + "mehr", more: true, a: "", n: "Alle " + tot + " Treffer in " + centralTitle(C) + " zeigen", w: "", go: () => {
-          APP._searchQ = inp.value;
+          APP._searchQ = inp2.value;
           scope = "cur";
           setPref("searchScope", "cur");
           APP.cur = C.cid;
@@ -10303,7 +10350,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           { class: "it" + (r.more ? " more" : "") + (i === 0 ? " on" : ""), onmousedown: (e) => {
             e.preventDefault();
             close();
-            if (!r.more) inp.value = "";
+            if (!r.more) inp2.value = "";
             r.go();
           } },
           h("span", { class: "a" }, r.more ? icon("right") : r.a),
@@ -10316,23 +10363,23 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       wrap.appendChild(pop);
     };
     let t = null;
-    inp.addEventListener("input", () => {
+    inp2.addEventListener("input", () => {
       clearTimeout(t);
       t = setTimeout(run, 100);
     });
-    inp.addEventListener("focus", () => {
-      if (inp.value) run();
+    inp2.addEventListener("focus", () => {
+      if (inp2.value) run();
     });
-    inp.addEventListener("blur", () => setTimeout(close, 150));
+    inp2.addEventListener("blur", () => setTimeout(close, 150));
     if (APP._searchQ) {
-      inp.value = APP._searchQ;
+      inp2.value = APP._searchQ;
       APP._searchQ = null;
       setTimeout(() => {
-        inp.focus();
+        inp2.focus();
         run();
       }, 0);
     }
-    inp.addEventListener("keydown", (e) => {
+    inp2.addEventListener("keydown", (e) => {
       if (!pop || !items.length) return;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -10345,13 +10392,13 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         const r = items[idx];
         close();
         if (!r.more) {
-          inp.value = "";
-          inp.blur();
+          inp2.value = "";
+          inp2.blur();
         }
         r.go();
       } else if (e.key === "Escape") {
         close();
-        inp.blur();
+        inp2.blur();
       }
     });
     return wrap;
@@ -10371,6 +10418,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       init_pipeline();
       init_persist();
       ICONS = {
+        lan: "M4 5h16v11H4zM9 16v3h6v-3M7.5 8.5v3M10.5 8.5v3M13.5 8.5v3M16.5 8.5v3",
         trend: "M3.5 20.5h17M3.5 3.5v17M6 16l4-5 3 3 5-7 2.5 2.5",
         home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z",
         overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
@@ -10436,6 +10484,82 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       SCROLL_SEL = ".page-body, .rail, .center, .grid-wrap, .drawer, .wd-main";
       LOADING = false;
       tick = () => new Promise((r) => setTimeout(r, 0));
+    }
+  });
+
+  // src/service/netz-deutung.js
+  var require_netz_deutung = __commonJS({
+    "src/service/netz-deutung.js"(exports, module) {
+      "use strict";
+      var fmtSpeed2 = (bps) => !bps ? "—" : bps >= 1e9 ? (bps / 1e9).toLocaleString("de-DE") + " Gbit/s" : Math.round(bps / 1e6) + " Mbit/s";
+      function linkDeutung2(a, verlauf) {
+        const out = [];
+        const add = (sev, titel, text) => out.push({ sev, titel, text });
+        if (!a) return out;
+        if (a.deaktiviert) {
+          add("err", "Netzwerkkarte deaktiviert", "Der Adapter ist in Windows abgeschaltet. Erst aktivieren (Systemsteuerung → Netzwerkverbindungen).");
+          return out;
+        }
+        if (!a.link) {
+          add(
+            "err",
+            "Kein Link – die Dose ist „blind“",
+            "Die Karte sieht keine Gegenstelle. Mögliche Ursachen: Dose nicht auf einen Switch gepatcht, Switch/Port aus, Kabel ab oder Adern 1/2 bzw. 3/6 (Paare orange und grün) unterbrochen oder vertauscht. Gegenprobe: Patchkabel direkt an einen bekannten Switch-Port – kommt dann Link, liegt es an Dose/Verkabelung."
+          );
+          return out;
+        }
+        const s2 = a.speed || 0, max = a.maxSpeed || 0;
+        if (s2 && s2 < 1e9 && max >= 1e9 && !a.speedFest) {
+          add(
+            "warn",
+            "Nur " + fmtSpeed2(s2) + " statt " + fmtSpeed2(max),
+            s2 <= 1e7 ? "Nur 10 Mbit/s: sehr altes Gerät gegenüber oder stark gestörte Leitung (Adern, Stecker, Länge)." : "Die Karte kann " + fmtSpeed2(max) + ", ausgehandelt wurden " + fmtSpeed2(s2) + ". Entweder kann die Gegenstelle nicht mehr (viele DDC-Zentralen und Kleinswitches haben nur 100 Mbit/s – dann ist alles in Ordnung) oder die Paare 4/5 und 7/8 (blau, braun) sind unterbrochen, vertauscht oder nicht aufgelegt. Hängt hier ein Gigabit-Switch, deutet das auf einen Fehler in Dose/Kabel hin."
+          );
+        } else if (s2 >= 1e9) add("ok", "Link mit " + fmtSpeed2(s2), "Alle vier Adernpaare arbeiten (Gigabit braucht alle 8 Adern). Grobe Verdrahtungsfehler sind damit unwahrscheinlich.");
+        else if (s2) add("ok", "Link mit " + fmtSpeed2(s2), "");
+        if (a.speedFest) add("info", "Geschwindigkeit fest eingestellt", "An der Karte ist „" + a.speedFest + "“ fest eingestellt, nicht automatisch. Für die Prüfung besser auf automatische Aushandlung stellen.");
+        if (a.duplex === "halb") add("warn", "Halbduplex", "Die Verbindung läuft nur halbduplex. Typisch für einen alten Hub, eine fest eingestellte Gegenstelle (Duplex-Fehlanpassung) oder eine gestörte Leitung. Führt zu Kollisionen und langsamer, stockender Verbindung.");
+        const f = a.fehler || {};
+        if ((f.rx || 0) + (f.tx || 0) > 0) add(
+          "warn",
+          "Fehlerhafte Pakete: " + ((f.rx || 0) + (f.tx || 0)),
+          "Die Karte hat beschädigte Pakete gezählt (Prüfsummenfehler). Häufigste Ursachen: aufgesplittete Adernpaare (Adern zwar „durchgängig“, aber falsch gepaart), schlechte Crimpung/Auflegung, Knick, zu lang, Störquelle (Frequenzumrichter, Motorleitung parallel)."
+        );
+        if (verlauf && verlauf.wechsel >= 2) add("err", "Link instabil: " + verlauf.wechsel + " Wechsel", "Der Link geht während der Beobachtung weg und wieder an oder wechselt die Geschwindigkeit. Typisch für Wackelkontakt, schlecht aufgelegte Ader oder beschädigtes Kabel. Am Patchkabel/Stecker wackeln und zusehen.");
+        add("info", "Was die Karte nicht sehen kann", "Welche Ader genau vertauscht oder unterbrochen ist, misst nur ein Kabeltester mit Gegenstück (Wiremap) oder ein Switch mit TDR-Kabeltest. Die Netzwerkkarte gleicht gekreuzte Paare selbst aus (Auto-MDI-X). Sie zeigt nur indirekt: kein Link, weniger Geschwindigkeit, Halbduplex, Fehlerzähler, Link-Wechsel.");
+        return out;
+      }
+      function einschaetzung2(a, extra) {
+        extra = extra || {};
+        const gruende = [];
+        let stufe = 0;
+        const up = (n, t) => {
+          stufe = Math.max(stufe, n);
+          gruende.push({ sev: ["ok", "warn", "err"][n], text: t });
+        };
+        if (!a || !a.link) return { stufe: "grau", gruende: [{ sev: "info", text: "Kein Link – noch nichts zu beurteilen." }] };
+        const p = a.profil || {};
+        if (/domain/i.test(p.kategorie || "")) up(2, "Windows hat sich hier an der Firmendomäne angemeldet („" + (p.name || "Domäne") + "“). Das ist ein Firmen-/Kundennetz: nur mit Freigabe der IT scannen.");
+        if (a.dot1x && a.dot1x.aktiv) up(2, "An diesem Port läuft 802.1X (Netzwerk-Anmeldung). Das ist ein verwaltetes Netz mit Überwachung.");
+        if (a.dhcp && a.dhcpServer && a.domain) up(1, "DHCP mit DNS-Domäne „" + a.domain + "“ – sieht nach Büro-/Firmennetz aus.");
+        else if (a.dhcp && a.dhcpServer) up(1, "Es gibt einen DHCP-Server (" + a.dhcpServer + "). Kann ein reines GA-Netz sein, aber auch ein Büronetz.");
+        if (extra.internet) up(1, "Von hier aus ist das Internet erreichbar – das Netz ist an eine größere Infrastruktur angebunden.");
+        const lau = extra.lauschen;
+        if (lau) {
+          if (lau.windows >= 3) up(1, lau.windows + " Windows-Rechner melden sich im Netz (NetBIOS/LLMNR) – eher Büronetz.");
+          if (lau.quellen >= 40) up(1, lau.quellen + " verschiedene Geräte gehört – großes Netz.");
+          if (lau.cdp && lau.cdp.length || lau.lldp && lau.lldp.length) gruende.push({ sev: "info", text: "Verwalteter Switch (LLDP/CDP) – die IT sieht, welches Gerät an diesem Port hängt." });
+          if (lau.vlans && lau.vlans.length) up(1, "Getaggte VLANs am Port (" + lau.vlans.map((v) => v.id).join(", ") + ") – das ist eher ein Uplink/Trunk als eine Endgerätedose.");
+          const ga = (lau.geraete || []).filter((g) => g.ga).length;
+          if (ga) gruende.push({ sev: "ok", text: ga + " Gerät(e) von GA-Herstellern gehört (z. B. " + [...new Set(lau.geraete.filter((g) => g.ga).map((g) => g.hersteller))].slice(0, 3).join(", ") + ")." });
+          if (lau.bacnet && lau.bacnet.length) gruende.push({ sev: "ok", text: "BACnet-Verkehr von " + lau.bacnet.length + " Gerät(en) – GA-Netz." });
+        }
+        if (!a.dhcp && !a.gateway && stufe === 0) gruende.push({ sev: "ok", text: "Feste IP ohne Gateway – sieht nach abgeschlossenem Anlagennetz aus." });
+        if (stufe === 0 && !gruende.length) gruende.push({ sev: "ok", text: "Keine Hinweise auf ein Firmennetz gefunden." });
+        gruende.push({ sev: "info", text: "Der Suchlauf der Werkbank ist schonend (Ping und ARP, wenige gleichzeitig; Ports nur auf Knopfdruck). Trotzdem gilt: in fremden Netzen vorher fragen." });
+        return { stufe: ["gruen", "gelb", "rot"][stufe], gruende };
+      }
+      module.exports = { fmtSpeed: fmtSpeed2, linkDeutung: linkDeutung2, einschaetzung: einschaetzung2 };
     }
   });
 
@@ -10538,20 +10662,20 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   function parseDDC3000(text, label, fileName2) {
     const txt = /^\s*\{\\rtf/.test(text) ? rtfToText(text) : text;
     const recs = [];
-    let cur = null;
+    let cur2 = null;
     for (const raw of txt.split(/\r?\n/)) {
       const line = raw.replace(/\s+$/, "");
       if (!line.trim()) continue;
       if (/^\S/.test(line)) {
         const m = line.match(/^(\S+)\s+(.*)$/);
         if (!m) {
-          cur = null;
+          cur2 = null;
           continue;
         }
-        cur = { kind: m[1], f: {}, sched: {} };
-        recs.push(cur);
-        d3Fields(cur, m[2]);
-      } else if (cur) d3Fields(cur, line.trim());
+        cur2 = { kind: m[1], f: {}, sched: {} };
+        recs.push(cur2);
+        d3Fields(cur2, m[2]);
+      } else if (cur2) d3Fields(cur2, line.trim());
     }
     if (!recs.length) throw new Error("Keine DDC3000-Parameter erkannt");
     return buildDDC3000(recs, label, fileName2);
@@ -11254,7 +11378,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   function parseMakro(text) {
     const defs = {};
     const out = {};
-    let cur = null;
+    let cur2 = null;
     const clean = (s2) => s2.replace(/!.*$/, "").trim();
     const nameOf2 = (k) => {
       let s2 = String(k || "").trim();
@@ -11269,18 +11393,18 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         continue;
       }
       if (m = raw.match(/^(AX|AI|DS|DM|TX|V|T|L)\s+P=\s*([^\s;/]+)/)) {
-        cur = { kind: m[1], base: m[2], unit: "", name: "" };
-        if (!out[cur.base]) out[cur.base] = cur;
-        else cur = { ...cur };
+        cur2 = { kind: m[1], base: m[2], unit: "", name: "" };
+        if (!out[cur2.base]) out[cur2.base] = cur2;
+        else cur2 = { ...cur2 };
       } else if (/^\S/.test(raw)) {
-        cur = null;
+        cur2 = null;
         continue;
       }
-      if (!cur) continue;
+      if (!cur2) continue;
       const km = raw.match(/;\s*K=(.*)$/) || raw.match(/^\s*K=(.*)$/);
-      if (km && !cur.name) cur.name = nameOf2(km[1]);
+      if (km && !cur2.name) cur2.name = nameOf2(km[1]);
       const em = raw.match(/(?:^|[\s;])E=([^;]*)/);
-      if (em && !cur.unit) cur.unit = clean(em[1]);
+      if (em && !cur2.unit) cur2.unit = clean(em[1]);
     }
     const res = {};
     for (const [b, c] of Object.entries(out)) res[b] = [c.kind, c.unit, c.name];
@@ -11595,15 +11719,15 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     const { recs, progs, jrecs } = recordsOf(z, devices, def);
     const out = recs.filter((r) => r.kind === "Z" || r.kind === "B");
     const rest = recs.filter((r) => r.kind !== "Z" && r.kind !== "B");
-    let cur = 0;
+    let cur2 = 0;
     const groups = /* @__PURE__ */ new Map([[0, []]]);
     for (const r of rest) {
       if (r.kind === "K") {
-        cur = +r.f.NR;
-        groups.set(cur, [r]);
+        cur2 = +r.f.NR;
+        groups.set(cur2, [r]);
         continue;
       }
-      groups.get(cur).push(r);
+      groups.get(cur2).push(r);
     }
     out.push(...groups.get(0));
     for (const [nr, sc] of progs) out.push({ kind: "N", f: { NR: String(nr) }, sched: sc });
@@ -12054,7 +12178,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
           dl.appendChild(h("dt", null, s2.k));
           dl.appendChild(h("dd", { class: s2.warn ? "warn" : "" }, s2.v));
         }
-        const card = h("div", { class: "card" }, h("h3", null, icon(g === "Netzwerk" ? "bacnet" : g === "Gerät" ? "cpu" : g === "Meldungsversand" ? "bell" : g.startsWith("Neustarts") ? "clock" : "info"), g), dl);
+        const card2 = h("div", { class: "card" }, h("h3", null, icon(g === "Netzwerk" ? "bacnet" : g === "Gerät" ? "cpu" : g === "Meldungsversand" ? "bell" : g.startsWith("Neustarts") ? "clock" : "info"), g), dl);
         if (list.length > show.length) {
           const more = h("a", { class: "small", style: { display: "inline-block", marginTop: "8px" } }, "alle " + list.length + " anzeigen");
           more.onclick = () => {
@@ -12065,9 +12189,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
             }
             more.remove();
           };
-          card.appendChild(more);
+          card2.appendChild(more);
         }
-        cards.appendChild(card);
+        cards.appendChild(card2);
       }
       if (C.users.length) {
         let shown = false;
@@ -12370,7 +12494,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     }
   }
   function wdAirTab(body, D) {
-    const S2 = D.air || (D.air = { sel: null, filter: "offen" });
+    const S3 = D.air || (D.air = { sel: null, filter: "offen" });
     const rerender = () => renderAll();
     const isps = wIsps(D);
     if (!isps.length) {
@@ -12432,15 +12556,15 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         "„Zuluft“ oder „Abluft“ wird hinten an den Namen gehängt – nur wenn der Name es nicht schon sagt. Die Verknüpfung wertet dieses Anhängsel nicht als Abweichung. Vorschläge stammen aus den Klemmennamen der Sicherung."
       )
     ));
-    if (!S2.sel || !D.doc.contains(S2.sel)) S2.sel = (all.find((o2) => o2.devs.some((d) => !d.side)) || all.find((o2) => o2.devs.length) || all[0]).isp;
+    if (!S3.sel || !D.doc.contains(S3.sel)) S3.sel = (all.find((o2) => o2.devs.some((d) => !d.side)) || all.find((o2) => o2.devs.length) || all[0]).isp;
     const split = h("div", { class: "split card tight", style: { minHeight: "420px", alignItems: "stretch" } });
     body.appendChild(split);
     const rail = h("div", { class: "rail", style: { width: "300px" } });
     const main = h("div", { class: "center wd-main", style: { padding: "16px 20px", overflow: "auto" } });
     split.appendChild(rail);
     split.appendChild(main);
-    if (S2._last !== S2.sel) main.dataset.noRestore = "1";
-    S2._last = S2.sel;
+    if (S3._last !== S3.sel) main.dataset.noRestore = "1";
+    S3._last = S3.sel;
     let lastB = null;
     for (const o2 of all) {
       if (o2.bte !== lastB) {
@@ -12450,8 +12574,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       const open2 = o2.devs.filter((d) => !d.side).length;
       rail.appendChild(h(
         "div",
-        { class: "rail-item" + (S2.sel === o2.isp ? " on" : ""), onclick: () => {
-          S2.sel = o2.isp;
+        { class: "rail-item" + (S3.sel === o2.isp ? " on" : ""), onclick: () => {
+          S3.sel = o2.isp;
           rerender();
         } },
         h("span", { class: "sevdot " + (!o2.devs.length ? "info" : open2 ? "warn" : "ok") }),
@@ -12459,7 +12583,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         open2 ? h("span", { class: "badge soft" }, open2) : null
       ));
     }
-    const o = all.find((x) => x.isp === S2.sel);
+    const o = all.find((x) => x.isp === S3.sel);
     main.appendChild(h(
       "div",
       { class: "row", style: { marginBottom: "10px" } },
@@ -12475,11 +12599,11 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       return;
     }
     const F = { offen: o.devs.filter((d) => !d.side || d.warn), alle: o.devs };
-    main.appendChild(h("div", { class: "seg", style: { marginBottom: "10px" } }, [["offen", "Ohne Angabe / Hinweis"], ["alle", "Alle"]].map(([k, l]) => h("button", { class: S2.filter === k ? "on" : "", onclick: () => {
-      S2.filter = k;
+    main.appendChild(h("div", { class: "seg", style: { marginBottom: "10px" } }, [["offen", "Ohne Angabe / Hinweis"], ["alle", "Alle"]].map(([k, l]) => h("button", { class: S3.filter === k ? "on" : "", onclick: () => {
+      S3.filter = k;
       rerender();
     } }, l + " (" + F[k].length + ")"))));
-    const list = F[S2.filter] || F.alle;
+    const list = F[S3.filter] || F.alle;
     if (!list.length) {
       main.appendChild(emptyState("check", "Alles zugeordnet", "Jedes Gerät dieser ISP hat eine Zu- oder Abluft-Angabe."));
       return;
@@ -12814,7 +12938,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       return;
     }
     const d = ONLINE.dev, C = ONLINE.C;
-    const kv = h(
+    const kv2 = h(
       "dl",
       { class: "kv" },
       h("dt", null, "Objektname"),
@@ -12828,7 +12952,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       h("dt", null, "Device-Instanz"),
       h("dd", null, String(d.inst) + (d.vendor != null ? "  ·  Hersteller-ID " + d.vendor : ""))
     );
-    const dcard = h("div", { class: "card", style: { marginBottom: "14px" } }, h("h3", null, icon("station"), "Verbundene Zentrale ", h("span", { class: "badge soft" }, ONLINE.ip)), kv);
+    const dcard = h("div", { class: "card", style: { marginBottom: "14px" } }, h("h3", null, icon("station"), "Verbundene Zentrale ", h("span", { class: "badge soft" }, ONLINE.ip)), kv2);
     if (C && C.meta && C.meta.bacnetDevId && String(C.meta.bacnetDevId) !== String(d.inst))
       dcard.appendChild(h("div", { class: "infobar warn", style: { marginTop: "10px" } }, icon("alert"), h("div", null, "Die geladene Sicherung gehört zu Device-Instanz ", h("b", null, String(C.meta.bacnetDevId)), ", verbunden ist aber ", h("b", null, String(d.inst)), ". Eventuell eine andere Zentrale.")));
     root.appendChild(dcard);
@@ -13308,10 +13432,10 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   }
   function centralsCard() {
     const list = kpCentrals();
-    const card = h("div", { class: "card", style: { marginBottom: "14px" } });
+    const card2 = h("div", { class: "card", style: { marginBottom: "14px" } });
     const nOn = connected().length;
     const picked = list.filter((C) => KP.pick.has(C.cid));
-    card.appendChild(h(
+    card2.appendChild(h(
       "div",
       { class: "row", style: { marginBottom: "8px" } },
       h("h3", { style: { margin: "0" } }, icon("station"), "Zentralen"),
@@ -13322,8 +13446,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       nOn ? btn("Alle trennen", "close", disconnectAll) : null
     ));
     if (!list.length) {
-      card.appendChild(emptyState("folder", "Keine Sicherung geladen", "Lade die Datensicherungen deiner Zentralen – die IP-Adressen stehen darin. Oder unten eine IP direkt eingeben (nur Explorer)."));
-      return card;
+      card2.appendChild(emptyState("folder", "Keine Sicherung geladen", "Lade die Datensicherungen deiner Zentralen – die IP-Adressen stehen darin. Oder unten eine IP direkt eingeben (nur Explorer)."));
+      return card2;
     }
     const allBox = h("input", {
       type: "checkbox",
@@ -13371,13 +13495,13 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         }, "sm"))
       );
     });
-    card.appendChild(h("div", { class: "grid-wrap", style: { maxHeight: "40vh" } }, h(
+    card2.appendChild(h("div", { class: "grid-wrap", style: { maxHeight: "40vh" } }, h(
       "table",
       { class: "grid card-t kp-list" },
       h("thead", null, h("tr", null, h("th", null, allBox), h("th", null, "Sicherung"), h("th", null, "Zentrale"), h("th", null, "IP-Adresse"), h("th", null, "Status"), h("th", null, ""))),
       h("tbody", null, rows)
     )));
-    return card;
+    return card2;
   }
   function softLayout() {
     const a = document.activeElement, root = KP._root;
@@ -13581,8 +13705,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     group: 3,
     order: 320,
     render(root, C) {
-      const cur = C || curC();
-      if (!KP.sel && cur) KP.sel = cur.cid;
+      const cur2 = C || curC();
+      if (!KP.sel && cur2) KP.sel = cur2.cid;
       root.appendChild(pageHead("K&P direkt", "Wie das Service-Tool: anmelden und jeden Wert lesen (Port 18090) – eine, mehrere oder alle Zentralen der geladenen Sicherungen. Rein lesend."));
       const body = h("div", { class: "page-body" });
       root.appendChild(body);
@@ -14252,7 +14376,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     S.log = [];
     S.prog = { text: "Verbinde …", done: 0, total: 0 };
     S.ac = new AbortController();
-    addLog("Start (Werkbank 0.10.0, " + (S.demo ? "Demo" : "Port " + (S.portIdx + 1)) + ")");
+    addLog("Start (Werkbank 0.11.0, " + (S.demo ? "Demo" : "Port " + (S.portIdx + 1)) + ")");
     try {
       paint2();
     } catch (e) {
@@ -14367,9 +14491,9 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     }
   }
   function convertFile(kind) {
-    const inp = h("input", { type: "file", accept: ".p90,.ezr,.pro" });
-    inp.addEventListener("change", async () => {
-      const f = inp.files[0];
+    const inp2 = h("input", { type: "file", accept: ".p90,.ezr,.pro" });
+    inp2.addEventListener("change", async () => {
+      const f = inp2.files[0];
       if (!f) return;
       const u8 = new Uint8Array(await f.arrayBuffer());
       let t;
@@ -14381,7 +14505,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       if (kind === "wwf") downloadWwf(t, f.name);
       else downloadPro(t, f.name);
     });
-    inp.click();
+    inp2.click();
   }
   function download2() {
     if (!S.file) return;
@@ -14430,8 +14554,8 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     ));
   }
   function settingsCard() {
-    const card = h("div", { class: "card" }, h("h3", null, icon("cpu"), "Verbindung"));
-    if (!serialSupported()) card.appendChild(h(
+    const card2 = h("div", { class: "card" }, h("h3", null, icon("cpu"), "Verbindung"));
+    if (!serialSupported()) card2.appendChild(h(
       "div",
       { class: "infobar warn", style: { marginBottom: "10px" } },
       h("span", { class: "i" }, icon("alert")),
@@ -14471,7 +14595,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       paint2();
     });
     for (const l of [defs, demo]) l.querySelector("input").disabled = dis;
-    card.appendChild(h(
+    card2.appendChild(h(
       "div",
       { class: "fields" },
       h("label", null, "COM-Port"),
@@ -14487,7 +14611,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
     go2.disabled = dis || !S.demo && (!serialSupported() || !S.ports.length);
     const ab = btn("Abbrechen", "stop", stop);
     ab.disabled = !dis;
-    card.appendChild(h(
+    card2.appendChild(h(
       "div",
       { class: "row", style: { marginTop: "14px" } },
       go2,
@@ -14495,7 +14619,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       h("span", { class: "muted small" }, "Nur Lesebefehle. Anschluss DDC3200: Klemme 58 → Pin 2, 59 → Pin 3, 60 → Pin 5 (9-polig).")
     ));
     const mk = makroCount();
-    card.appendChild(h(
+    card2.appendChild(h(
       "div",
       { class: "row muted small", style: { marginTop: "10px" } },
       mk ? "Vorlagen der Schnellparametrierung: " + mk + " geladen – ergänzen Namen und Arten bei Sicherungen ohne Definitionen." : "Tipp: Ordner „makro.sp“ aus PS4000 (system\\makro.sp, auch als ZIP) einmal in die Werkbank ziehen – dann haben auch Sicherungen ohne Definitionen Namen und Arten.",
@@ -14504,22 +14628,22 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         paint2();
       }, "sm") : null
     ));
-    card.appendChild(h(
+    card2.appendChild(h(
       "div",
       { class: "row muted small", style: { marginTop: "6px" } },
       "Vorhandene Sicherung (.p90/.EZR/.PRO) für SPEnterprise umwandeln:",
       btn("→ .wwf …", "swap", () => convertFile("wwf"), "sm"),
       btn("→ .PRO …", "swap", () => convertFile("pro"), "sm")
     ));
-    return card;
+    return card2;
   }
   function resultCard() {
-    const card = h("div", { class: "card" }, h("h3", null, icon("list"), "Ablauf"));
-    card.appendChild(progressBox());
-    if (S.err) card.appendChild(h("div", { class: "infobar err", style: { margin: "10px 0" } }, h("span", { class: "i" }, icon("error")), h("div", null, S.err)));
+    const card2 = h("div", { class: "card" }, h("h3", null, icon("list"), "Ablauf"));
+    card2.appendChild(progressBox());
+    if (S.err) card2.appendChild(h("div", { class: "infobar err", style: { margin: "10px 0" } }, h("span", { class: "i" }, icon("error")), h("div", null, S.err)));
     if (S.file && !S.running) {
       const r = S.result || { devices: [] };
-      card.appendChild(h(
+      card2.appendChild(h(
         "div",
         { class: "row", style: { margin: "10px 0" } },
         btn("In der Werkbank öffnen", "jump", openInWerkbank, "accent"),
@@ -14529,13 +14653,13 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
         h("span", { class: "muted small" }, (S.file.saved ? "Gespeichert im Download-Ordner als „" + S.file.name + "“. " : "") + r.devices.length + " Geräte" + (r.failed ? ", " + r.failed + " mit Fehler" : "") + (r.aborted ? " – abgebrochen, Datei ist unvollständig" : ""))
       ));
     }
-    card.appendChild(deviceList());
+    card2.appendChild(deviceList());
     const lg = h("div", { class: "p90-log mono small" }, S.log.map(logLine));
-    card.appendChild(h("details", { style: { marginTop: "10px" }, open: S.running || null }, h("summary", { class: "muted small" }, "Telegramme (letzte " + MAX_LOG + ")"), lg));
+    card2.appendChild(h("details", { style: { marginTop: "10px" }, open: S.running || null }, h("summary", { class: "muted small" }, "Telegramme (letzte " + MAX_LOG + ")"), lg));
     setTimeout(() => {
       lg.scrollTop = lg.scrollHeight;
     }, 0);
-    return card;
+    return card2;
   }
   function paint2() {
     const root = S._root;
@@ -14565,6 +14689,643 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
       if (serialSupported() && !S.running) refreshPorts().then(() => {
         if (S._root === body) paint2();
       });
+    }
+  });
+
+  // src/ui/views/netzwerk.js
+  init_ext();
+  init_service();
+  init_util();
+  init_shell();
+  var import_netz_deutung = __toESM(require_netz_deutung(), 1);
+  var { fmtSpeed, linkDeutung, einschaetzung } = import_netz_deutung.default;
+  var S2 = {
+    health: "unknown",
+    demo: store.get("netzDemo", false),
+    lokal: location.protocol !== "file:",
+    liste: null,
+    vorher: [],
+    sel: store.get("netzAdapter", ""),
+    busy: {},
+    err: "",
+    beob: false,
+    verlauf: [],
+    wechsel: 0,
+    last: null,
+    timer: null,
+    internet: null,
+    lauschen: null,
+    scan: null,
+    ports: {},
+    ping: null,
+    trace: null,
+    form: { ip: "", maske: "24", gateway: "", dns: "", bereich: "", ziel: "", anzahl: "10", sek: "65" },
+    _root: null,
+    el: {}
+  };
+  async function nf(pfad, body, ms) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms || 2e4);
+    const url = SERVICE_BASE + "/api/netz/" + pfad + (S2.demo ? (pfad.includes("?") ? "&" : "?") + "demo=1" : "");
+    try {
+      const opts = { signal: ctl.signal, headers: { "X-Werkbank": "1" } };
+      if (body !== void 0) Object.assign(opts, { method: "POST", headers: { "X-Werkbank": "1", "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const r = await fetch(url, opts);
+      const j = await r.json();
+      S2.health = "up";
+      return j;
+    } catch (e) {
+      if (e && e.name === "AbortError") return { ok: false, err: "Keine Antwort vom Dienst (Zeitüberschreitung)." };
+      S2.health = "down";
+      return { ok: false, err: "Der Dienst antwortet nicht." };
+    } finally {
+      clearTimeout(t);
+    }
+  }
+  var cur = () => S2.liste && S2.liste.adapter.find((a) => a.name === S2.sel) || null;
+  var eigeneIp = (a) => a && a.ipv4.find((x) => x.herkunft !== "apipa") || a && a.ipv4[0] || null;
+  async function busy(key, fn) {
+    if (S2.busy[key]) return;
+    S2.busy[key] = true;
+    paintAll();
+    try {
+      await fn();
+    } finally {
+      S2.busy[key] = false;
+      paintAll();
+    }
+  }
+  async function laden() {
+    const r = await nf("adapter", void 0, 6e4);
+    if (!r.ok) {
+      S2.err = r.err || "Netzwerkkarten nicht lesbar.";
+      S2.liste = null;
+      return;
+    }
+    S2.err = "";
+    S2.liste = r;
+    S2.vorher = r.vorher || [];
+    r.adapter.sort((a2, b) => (a2.typ === "ethernet" ? 0 : 1) - (b.typ === "ethernet" ? 0 : 1) || (b.link ? 1 : 0) - (a2.link ? 1 : 0));
+    if (!cur()) S2.sel = (r.adapter.find((a2) => a2.typ === "ethernet") || r.adapter[0] || {}).name || "";
+    const a = cur(), ip = eigeneIp(a);
+    if (ip && !S2.form.bereich) S2.form.bereich = netzVon(ip.ip, ip.prefix);
+  }
+  var netzVon = (ip, prefix) => {
+    const p = Math.max(prefix || 24, 22);
+    const n = ip.split(".").map(Number);
+    const v = (n[0] << 24 >>> 0) + (n[1] << 16) + (n[2] << 8) + n[3];
+    const m = p === 0 ? 0 : 4294967295 << 32 - p >>> 0;
+    const b = (v & m) >>> 0;
+    return [b >>> 24, b >>> 16 & 255, b >>> 8 & 255, b & 255].join(".") + "/" + p;
+  };
+  function maskeZuPrefix(t) {
+    t = String(t || "").trim().replace(/^\//, "");
+    if (/^\d{1,2}$/.test(t)) return +t;
+    const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(t);
+    if (!m) return NaN;
+    let v = (+m[1] << 24 >>> 0) + (+m[2] << 16) + (+m[3] << 8) + +m[4], p = 0;
+    while (v & 2147483648) {
+      p++;
+      v = v << 1 >>> 0;
+    }
+    return p;
+  }
+  function beobachten(an) {
+    S2.beob = an;
+    clearTimeout(S2.timer);
+    if (an) {
+      S2.verlauf = [];
+      S2.wechsel = 0;
+      S2.last = null;
+      tick2();
+    }
+    paint3("link");
+  }
+  async function tick2() {
+    if (!S2.beob || !document.body.contains(S2._root)) {
+      S2.beob = false;
+      return;
+    }
+    const a = cur();
+    if (!a) return;
+    const r = await nf("link?name=" + encodeURIComponent(a.name), void 0, 15e3);
+    if (r.ok) {
+      const key = r.link ? "Link " + fmtSpeed(r.speed) + (r.duplex ? " " + r.duplex + "duplex" : "") : "kein Link";
+      const fe = (r.fehler.rx || 0) + (r.fehler.tx || 0);
+      const t = (/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE", { hour12: false });
+      if (S2.last && S2.last.key !== key) {
+        S2.wechsel++;
+        S2.verlauf.unshift({ t, text: S2.last.key + " → " + key, cls: "warn" });
+      }
+      if (S2.last && fe > S2.last.fe) S2.verlauf.unshift({ t, text: "+" + (fe - S2.last.fe) + " fehlerhafte Pakete", cls: "warn" });
+      if (!S2.last) S2.verlauf.unshift({ t, text: "Start: " + key });
+      S2.verlauf = S2.verlauf.slice(0, 60);
+      S2.last = { key, fe };
+      Object.assign(a, { link: r.link, speed: r.speed, duplex: r.duplex, fehler: r.fehler });
+    }
+    paint3("link");
+    if (S2.beob) S2.timer = setTimeout(tick2, 3e3);
+  }
+  async function ipAktion(modus) {
+    const a = cur();
+    if (!a) return;
+    const f = S2.form, body = { name: a.name, modus };
+    let frage = "";
+    if (modus === "dhcp") frage = "Netzwerkkarte „" + a.name + "“ auf DHCP (automatisch) umstellen?";
+    else if (modus === "zurueck") frage = "Netzwerkkarte „" + a.name + "“ auf den Zustand vor der ersten Änderung zurückstellen?";
+    else if (modus === "zusatz-weg") {
+      body.ip = f._weg;
+      frage = "Zusätzliche IP " + f._weg + " entfernen?";
+    } else {
+      body.ip = f.ip.trim();
+      body.prefix = maskeZuPrefix(f.maske);
+      body.gateway = f.gateway.trim();
+      body.dns = f.dns.trim();
+      if (!body.ip) {
+        toast("Bitte eine IP-Adresse eingeben.", "warn");
+        return;
+      }
+      if (!(body.prefix >= 8 && body.prefix <= 30)) {
+        toast("Subnetzmaske nicht verstanden (z. B. 24 oder 255.255.255.0).", "warn");
+        return;
+      }
+      frage = modus === "fest" ? "Feste IP " + body.ip + "/" + body.prefix + (body.gateway ? ", Gateway " + body.gateway : "") + " an „" + a.name + "“ setzen?\nDie bisherigen Adressen dieser Karte werden ersetzt." : "Zusätzliche IP " + body.ip + "/" + body.prefix + " an „" + a.name + "“ hinzufügen? Die bisherige bleibt.";
+    }
+    if (!S2.demo) frage += "\n\nWindows fragt gleich nach Adminrechten. Der Zustand vor der ersten Änderung wird gemerkt („Zurück auf vorher“).";
+    if (!confirm(frage)) return;
+    await busy("ip", async () => {
+      const r = await nf("ip", body, 12e4);
+      if (!r.ok) {
+        toast(r.err || "Fehlgeschlagen.", "err", 9e3);
+        return;
+      }
+      toast(modus === "dhcp" ? "Auf DHCP umgestellt. Windows braucht ein paar Sekunden für die Adresse." : "Gespeichert.", "ok");
+      await new Promise((res) => setTimeout(res, S2.demo ? 0 : 2500));
+      await laden();
+    });
+  }
+  async function internetPruefen() {
+    await busy("internet", async () => {
+      S2.internet = await nf("internet", void 0, 15e3);
+    });
+  }
+  async function lauschen() {
+    const a = cur();
+    if (!a) return;
+    const sek = Math.min(Math.max(parseInt(S2.form.sek, 10) || 65, 10), 180);
+    if (!S2.demo && !confirm("Jetzt " + sek + " Sekunden an „" + a.name + "“ mithören?\n\nDafür startet Windows den eingebauten Mitschnitt (pktmon) – das braucht Adminrechte (Abfrage kommt gleich). Es wird nur zugehört, nichts gesendet.")) return;
+    await busy("lauschen", async () => {
+      S2.lauschen = { laeuft: true, start: Date.now(), sek };
+      paint3("lauschen");
+      const r = await nf("lauschen", { name: a.name, sekunden: sek }, (sek + 150) * 1e3);
+      S2.lauschen = r;
+    });
+  }
+  async function suchen() {
+    const a = cur(), ip = eigeneIp(a);
+    const bereich = S2.form.bereich.trim();
+    if (!bereich) {
+      toast("Bitte einen Bereich eingeben, z. B. 192.168.24.0/24.", "warn");
+      return;
+    }
+    await busy("scan", async () => {
+      S2.scan = { laeuft: true };
+      S2.ports = {};
+      paint3("scan");
+      S2.scan = await nf("scan", { bereich, quelle: ip ? ip.ip : "", prefix: ip ? ip.prefix : 24 }, 3e5);
+    });
+  }
+  async function portsVon(ipx) {
+    const a = cur(), ip = eigeneIp(a);
+    S2.ports[ipx] = { laeuft: true };
+    paint3("scan");
+    S2.ports[ipx] = await nf("ports", { ip: ipx, quelle: ip ? ip.ip : "" }, 6e4);
+    paint3("scan");
+  }
+  async function pingen(trace) {
+    const ziel = S2.form.ziel.trim();
+    if (!ziel) {
+      toast("Bitte Ziel (IP oder Name) eingeben.", "warn");
+      return;
+    }
+    const a = cur(), ip = eigeneIp(a);
+    await busy(trace ? "trace" : "ping", async () => {
+      if (trace) S2.trace = await nf("trace", { ziel }, 12e4);
+      else S2.ping = await nf("ping", { ziel, anzahl: S2.form.anzahl, quelle: ip && ip.herkunft !== "apipa" ? ip.ip : "" }, 9e4);
+    });
+  }
+  var spin = () => h("span", { class: "spin" });
+  var kv = (pairs) => h("dl", { class: "kv" }, pairs.filter(Boolean).flatMap(([k, v, cls]) => [h("dt", null, k), h("dd", { class: cls || "" }, v == null || v === "" ? "—" : v)]));
+  var SEVI = { ok: "check", warn: "alert", err: "error", info: "info" };
+  var hinweis = (x) => h("div", { class: "nw-hint " + x.sev }, icon(SEVI[x.sev] || "info"), h("div", null, x.titel ? h("b", null, x.titel) : null, x.titel && x.text ? " – " : null, x.text || ""));
+  function inp(key, ph, w, onEnter) {
+    return h("input", { class: "in", style: { width: w || "150px" }, placeholder: ph, value: S2.form[key], oninput: (e) => {
+      S2.form[key] = e.target.value;
+    }, onkeydown: (e) => {
+      if (e.key === "Enter" && onEnter) onEnter();
+    } });
+  }
+  var card = (key, titel, ico, extra) => h("div", { class: "card nw-card", "data-k": key }, h("h3", null, icon(ico), titel, h("span", { class: "grow" }), extra || null), h("div", { class: "nw-body" }));
+  var RENDER2 = {
+    link(body) {
+      const a = cur();
+      if (!a) return;
+      const st = !a.link ? ["err", a.deaktiviert ? "Karte deaktiviert" : "Kein Link"] : ["ok", a.speed ? "Link " + fmtSpeed(a.speed) : "Link"];
+      body.appendChild(h("div", { class: "nw-big " + st[0] }, h("span", { class: "nw-dot" }), st[1], a.link && a.duplex ? h("span", { class: "muted" }, " · " + a.duplex + "duplex") : null));
+      body.appendChild(kv([
+        ["Karte", a.beschreibung],
+        ["MAC", a.mac],
+        ["Kann maximal", a.maxSpeed ? fmtSpeed(a.maxSpeed) : "unbekannt"],
+        ["Fehlerhafte Pakete", String((a.fehler.rx || 0) + (a.fehler.tx || 0)) + (a.fehler.rxDrop ? "  (" + a.fehler.rxDrop + " verworfen)" : ""), (a.fehler.rx || 0) + (a.fehler.tx || 0) ? "warn" : ""]
+      ]));
+      const box = h("div", { class: "nw-hints" });
+      for (const x of linkDeutung(a, { wechsel: S2.wechsel })) box.appendChild(hinweis(x));
+      body.appendChild(box);
+      body.appendChild(h(
+        "div",
+        { class: "row", style: { marginTop: "10px" } },
+        chk("Link beobachten (alle 3 s) – dabei am Kabel/Stecker wackeln", S2.beob, (v) => beobachten(v)),
+        S2.beob ? h("span", { class: "muted small" }, S2.wechsel + " Wechsel") : null
+      ));
+      if (S2.verlauf.length) body.appendChild(h("div", { class: "nw-log" }, S2.verlauf.map((l) => h("div", { class: l.cls || "" }, h("span", { class: "muted" }, l.t + " "), l.text))));
+    },
+    ip(body) {
+      const a = cur();
+      if (!a) return;
+      const apipa = a.ipv4.some((x) => x.herkunft === "apipa");
+      const doppelt = a.ipv4.filter((x) => x.doppelt);
+      const ips = a.ipv4.length ? a.ipv4.map((x) => h(
+        "div",
+        null,
+        h("b", { class: "mono" }, x.ip + "/" + x.prefix),
+        " ",
+        h("span", { class: "badge soft" }, { dhcp: "per DHCP", manuell: "fest", apipa: "Notadresse (APIPA)" }[x.herkunft] || x.herkunft),
+        x.doppelt ? h("span", { class: "badge err" }, "doppelt im Netz!") : null,
+        x.herkunft === "manuell" && a.ipv4.filter((y) => y.herkunft === "manuell").length > 1 ? h("a", { class: "klink small", style: { marginLeft: "6px" }, onclick: () => {
+          S2.form._weg = x.ip;
+          ipAktion("zusatz-weg");
+        } }, " entfernen") : null
+      )) : "keine";
+      body.appendChild(kv([
+        ["DHCP", a.dhcp ? "an (automatisch)" : "aus (feste IP)"],
+        ["IP-Adresse", ips],
+        ["Gateway", a.gateway],
+        ["DNS", a.dns.join(", ")],
+        a.dhcp ? ["DHCP-Server", a.dhcpServer] : null,
+        a.dhcp && a.leaseBis ? ["Gültig bis", a.leaseBis] : null,
+        a.domain ? ["DNS-Domäne", a.domain] : null,
+        a.profil ? ["Windows-Netzwerk", a.profil.name + " (" + ({ DomainAuthenticated: "Firmendomäne", Private: "privat", Public: "öffentlich" }[a.profil.kategorie] || a.profil.kategorie) + ")"] : null,
+        ["802.1X", a.dot1x ? a.dot1x.aktiv ? "aktiv: " + a.dot1x.text : a.dot1x.text || "nicht aktiv" : "—"]
+      ]));
+      const box = h("div", { class: "nw-hints" });
+      if (a.link && a.dhcp && apipa) box.appendChild(hinweis({ sev: "warn", titel: "Kein DHCP-Server antwortet", text: "Windows hat sich eine Notadresse (169.254.x.x) gegeben. Hier gibt es entweder keinen DHCP-Server (typisch für Anlagennetze mit festen IPs), oder der Port ist gesperrt (802.1X, falsches VLAN, Port-Security). Tipp: „Lauschen“ zeigt, welche Netze hier sprechen." }));
+      if (a.link && a.dhcp && !apipa && a.dhcpServer) box.appendChild(hinweis({ sev: "ok", titel: "DHCP funktioniert", text: "Adresse vom DHCP-Server " + a.dhcpServer + " erhalten." }));
+      if (doppelt.length) box.appendChild(hinweis({ sev: "err", titel: "IP-Konflikt", text: "Windows meldet " + doppelt.map((x) => x.ip).join(", ") + " als bereits im Netz vorhanden. Andere Adresse wählen!" }));
+      if (a.dot1x && a.dot1x.fehlgeschlagen) box.appendChild(hinweis({ sev: "err", titel: "802.1X-Anmeldung fehlgeschlagen", text: "Der Switch verlangt eine Netzwerk-Anmeldung, die nicht geklappt hat – der Port bleibt gesperrt." }));
+      if (box.childNodes.length) body.appendChild(box);
+      const f = h(
+        "div",
+        { class: "nw-form" },
+        h(
+          "div",
+          { class: "row" },
+          h("span", { class: "muted nw-lbl" }, "IP"),
+          inp("ip", "z. B. 192.168.24.250", "150px"),
+          h("span", { class: "muted" }, "Maske"),
+          inp("maske", "24 / 255.255.255.0", "120px"),
+          h("span", { class: "muted" }, "Gateway"),
+          inp("gateway", "optional", "130px"),
+          h("span", { class: "muted" }, "DNS"),
+          inp("dns", "optional", "110px")
+        ),
+        h(
+          "div",
+          { class: "row" },
+          btn("Feste IP setzen", "pin", () => ipAktion("fest"), "accent"),
+          btn("Zusätzliche IP", "plus", () => ipAktion("zusatz"), "", "Zweite Adresse dazu – die bisherige bleibt (geht nur bei fester IP)"),
+          btn("DHCP an", "swap", () => ipAktion("dhcp")),
+          S2.vorher.includes(a.name) ? btn("Zurück auf vorher", "left", () => ipAktion("zurueck"), "", "Zustand vor der ersten Änderung durch die Werkbank") : null,
+          S2.busy.ip ? spin() : null,
+          h("span", { class: "muted small" }, S2.demo ? "Vorführung: es wird nichts geändert." : "Ändern braucht Adminrechte (Windows fragt).")
+        )
+      );
+      body.appendChild(f);
+    },
+    ampel(body) {
+      const a = cur();
+      if (!a) return;
+      const e = einschaetzung(a, { internet: S2.internet && S2.internet.internet, lauschen: S2.lauschen && S2.lauschen.ok ? S2.lauschen : null });
+      const txt = { gruen: "Sieht nach Anlagennetz aus – Suchlauf unbedenklich", gelb: "Vorsicht – könnte ein Büro-/Firmennetz sein", rot: "Firmen-/Kundennetz – nur mit Freigabe der IT scannen", grau: "Noch keine Aussage" }[e.stufe];
+      body.appendChild(h("div", { class: "nw-ampel " + e.stufe }, h("span", { class: "nw-dot" }), txt));
+      const box = h("div", { class: "nw-hints" });
+      for (const g of e.gruende) box.appendChild(hinweis(g));
+      body.appendChild(box);
+      body.appendChild(h(
+        "div",
+        { class: "row", style: { marginTop: "8px" } },
+        btn(S2.busy.internet ? "Prüfe …" : "Internet erreichbar?", "search", internetPruefen),
+        S2.internet ? h("span", { class: "small " + (S2.internet.internet ? "" : "muted") }, S2.internet.internet ? "Ja – Internet erreichbar." : S2.internet.dns ? "Namen auflösbar, aber kein Internet." : "Nein – kein Internet.") : null,
+        h("span", { class: "muted small" }, "Genauer wird es nach „Lauschen“.")
+      ));
+    },
+    lauschen(body) {
+      const a = cur();
+      if (!a) return;
+      const L = S2.lauschen;
+      body.appendChild(h(
+        "div",
+        { class: "row" },
+        btn(S2.busy.lauschen ? "Lausche …" : "Lauschen", "eye", lauschen, S2.busy.lauschen ? "" : "accent"),
+        h("span", { class: "muted" }, "Dauer"),
+        inp("sek", "65", "60px"),
+        h("span", { class: "muted" }, "s"),
+        h("span", { class: "muted small grow" }, "Nur zuhören, nichts senden: Switch und Port (LLDP/CDP), VLAN, DHCP-Server, wer in welchem Netz spricht. Switches senden LLDP alle 30 s, CDP alle 60 s – daher gut 1 Minute. Braucht Adminrechte.")
+      ));
+      if (!L) return;
+      if (L.laeuft) {
+        const rest = Math.max(0, L.sek - Math.round((Date.now() - L.start) / 1e3));
+        body.appendChild(h("div", { class: "row", style: { marginTop: "10px" } }, spin(), rest > 0 ? "Höre mit … noch etwa " + rest + " s" : "Werte aus …"));
+        setTimeout(() => {
+          if (S2.lauschen && S2.lauschen.laeuft) paint3("lauschen");
+        }, 1e3);
+        return;
+      }
+      if (!L.ok) {
+        body.appendChild(h("div", { class: "infobar err", style: { marginTop: "10px" } }, icon("error"), h("div", null, L.err)));
+        return;
+      }
+      const box = h("div", { class: "nw-hints", style: { marginTop: "10px" } });
+      if (!L.fremd) box.appendChild(hinweis({ sev: "err", titel: "Nichts gehört", text: "In " + L.sekunden + " s kam kein einziges Paket von einem anderen Gerät. Der Port ist tot oder gesperrt (abgeschaltet, kein VLAN, 802.1X, Port-Security) – oder die Dose ist nur ein Ende ohne Gegenstelle." }));
+      else box.appendChild(hinweis({ sev: "ok", titel: L.fremd + " Pakete von " + L.quellen + " Gerät(en) gehört", text: "Am Port ist Leben." }));
+      if (L.zuordnungUnsicher) box.appendChild(hinweis({ sev: "info", titel: "Hinweis", text: "Der Mitschnitt ließ sich nicht sicher dieser Karte zuordnen – evtl. ist WLAN mit drin. Für ein klares Bild WLAN kurz ausschalten." }));
+      body.appendChild(box);
+      const sw = [].concat(L.lldp || [], L.cdp || []);
+      if (sw.length) {
+        body.appendChild(h("h4", null, "Switch an dieser Dose"));
+        for (const s2 of sw) body.appendChild(kv([
+          ["Gerät", (s2.name || s2.chassis || "?") + "  (" + s2.art + ")"],
+          s2.port ? ["Port", s2.port + (s2.portBeschreibung ? " – " + s2.portBeschreibung : "")] : null,
+          s2.vlan != null ? ["VLAN (untagged)", String(s2.vlan)] : null,
+          s2.vlanVoice ? ["Voice-VLAN", String(s2.vlanVoice)] : null,
+          s2.phy ? ["Switch-Port", s2.phy + (s2.autoneg ? ", Autoneg " + s2.autoneg : "")] : null,
+          s2.duplex ? ["Duplex (Switch)", s2.duplex] : null,
+          s2.verwaltung ? ["Verwaltungs-IP", s2.verwaltung] : null,
+          s2.plattform || s2.beschreibung ? ["Modell/Software", s2.plattform || s2.beschreibung] : null,
+          s2.faehigkeiten ? ["Kann", s2.faehigkeiten] : null
+        ]));
+      } else if (L.stp) body.appendChild(h("div", { class: "small", style: { margin: "8px 0" } }, "Ein Switch mit Spanning-Tree (" + L.stp.version + ") ist da, sendet aber kein LLDP/CDP. Root-Bridge " + L.stp.root + "."));
+      else if (L.fremd) body.appendChild(h("div", { class: "small muted", style: { margin: "8px 0" } }, "Kein LLDP/CDP/STP gehört – vermutlich ein einfacher (nicht verwalteter) Switch oder direkt ein Gerät."));
+      if (L.vlans && L.vlans.length) body.appendChild(hinweis({ sev: "warn", titel: "Getaggte VLANs am Port", text: L.vlans.map((v) => "VLAN " + v.id + " (" + v.pakete + ")").join(", ") + " – das ist eher ein Trunk/Uplink." }));
+      if (L.dhcp && L.dhcp.length) for (const d of L.dhcp) body.appendChild(hinweis({ sev: "info", titel: "DHCP-Server " + d.server, text: "bot " + d.angebot + (d.maske ? " / " + d.maske : "") + (d.gateway ? ", Gateway " + d.gateway : "") + (d.domain ? ", Domäne " + d.domain : "") }));
+      if (L.netze && L.netze.length) {
+        body.appendChild(h("h4", null, "Netze, die hier sprechen"));
+        body.appendChild(h("div", { class: "nw-netze" }, L.netze.slice(0, 6).map((n) => h("div", null, h("b", { class: "mono" }, n.netz), " – " + n.geraete + " Gerät(e): ", h("span", { class: "mono small muted" }, n.ips.slice(0, 12).join(", ") + (n.ips.length > 12 ? " …" : ""))))));
+        if (L.vorschlag && L.vorschlag.ip) {
+          const meins = a.ipv4.some((x) => x.herkunft !== "apipa" && x.ip.split(".").slice(0, 3).join(".") === L.vorschlag.ip.split(".").slice(0, 3).join("."));
+          if (!meins) body.appendChild(h(
+            "div",
+            { class: "row", style: { marginTop: "6px" } },
+            h("span", null, "Der Laptop ist nicht in diesem Netz. Vorschlag: ", h("b", { class: "mono" }, L.vorschlag.ip + "/24")),
+            btn("Ins Formular übernehmen", "jump", () => {
+              S2.form.ip = L.vorschlag.ip;
+              S2.form.maske = "24";
+              S2.form.bereich = L.vorschlag.netz;
+              paint3("ip");
+              paint3("scan");
+              toast("Eingetragen – oben unter „Adresse“ als feste oder zusätzliche IP setzen.", "ok");
+            })
+          ));
+        }
+      }
+      if (L.geraete && L.geraete.length) {
+        body.appendChild(h("h4", null, "Gehörte Geräte"));
+        body.appendChild(h("div", { class: "grid-wrap nw-tab" }, h(
+          "table",
+          { class: "grid" },
+          h("thead", null, h("tr", null, h("th", null, "MAC"), h("th", null, "Hersteller"), h("th", null, "IP"), h("th", { class: "num" }, "Pakete"), h("th", null, "Hinweise"))),
+          h("tbody", null, L.geraete.slice(0, 200).map((g) => h("tr", null, h("td", { class: "mono" }, g.mac), h("td", null, g.hersteller || "—", g.ga ? h("span", { class: "badge nw-ga" }, "GA") : null), h("td", { class: "mono" }, g.ips.join(", ")), h("td", { class: "num" }, String(g.pakete)), h("td", { class: "small" }, g.hinweise.join(", ")))))
+        )));
+      }
+    },
+    scan(body) {
+      const a = cur();
+      if (!a) return;
+      const ip = eigeneIp(a);
+      body.appendChild(h(
+        "div",
+        { class: "row" },
+        h("span", { class: "muted" }, "Bereich"),
+        inp("bereich", "z. B. 192.168.24.0/24", "200px", suchen),
+        btn(S2.busy.scan ? "Suche …" : "Suchlauf starten", "search", suchen, S2.busy.scan ? "" : "accent"),
+        h("span", { class: "muted small grow" }, "Schonend: Ping, ARP-Tabelle und BACnet Who-Is" + (ip ? " von " + ip.ip : "") + ". Geräte, die Ping blockieren, erscheinen über ARP trotzdem (nur im eigenen Netz).")
+      ));
+      const R = S2.scan;
+      if (!R) return;
+      if (R.laeuft) {
+        body.appendChild(h("div", { class: "row", style: { marginTop: "10px" } }, spin(), "Suche läuft … (ein /24-Netz dauert etwa 10–20 s)"));
+        return;
+      }
+      if (!R.ok) {
+        body.appendChild(h("div", { class: "infobar err", style: { marginTop: "10px" } }, icon("error"), h("div", null, R.err)));
+        return;
+      }
+      body.appendChild(h("div", { class: "muted small", style: { margin: "8px 0" } }, R.geraete.length + " Gerät(e) gefunden in " + R.ziele + " Adressen (" + String(R.dauer).replace(".", ",") + " s)."));
+      if (!R.geraete.length) {
+        body.appendChild(emptyState("search", "Nichts gefunden", "Liegt der Laptop im richtigen Netz? Erst „Lauschen“, dann passende IP setzen."));
+        return;
+      }
+      const rows = [];
+      for (const g of R.geraete) {
+        const P = S2.ports[g.ip];
+        rows.push(h(
+          "tr",
+          null,
+          h("td", { class: "mono" }, g.ip),
+          h("td", null, g.name || g.bacnet && g.bacnet.name || ""),
+          h("td", { class: "mono small" }, g.mac || "—"),
+          h("td", null, g.hersteller || "—", g.ga ? h("span", { class: "badge nw-ga" }, "GA") : null),
+          h("td", { class: "num" }, g.ping ? g.ms != null ? String(g.ms).replace(".", ",") + " ms" : "ja" : h("span", { class: "muted", title: "Antwortet nicht auf Ping, ist aber über ARP sichtbar" }, "blockt")),
+          h("td", { class: "small" }, g.art || ""),
+          h("td", { class: "small" }, g.bacnet ? "Gerät " + g.bacnet.inst + (g.bacnet.model ? " · " + g.bacnet.model : "") : ""),
+          h(
+            "td",
+            null,
+            P ? P.laeuft ? spin() : P.ok ? P.offen.length ? P.offen.map((o) => h("span", { class: "badge soft nw-port", title: o.name }, String(o.port))) : h("span", { class: "muted small" }, "keine") : h("span", { class: "small err" }, P.err) : btn("Dienste", "search", () => portsVon(g.ip), "sm", "Übliche Ports prüfen (Web, K&P, Modbus, SSH …)"),
+            P && P.web ? h("div", { class: "small" }, h("a", { href: "http://" + g.ip + "/", target: "_blank", rel: "noopener" }, P.web.titel || "Weboberfläche"), P.web.server ? h("span", { class: "muted" }, " · " + P.web.server) : null) : null
+          )
+        ));
+      }
+      body.appendChild(h("div", { class: "grid-wrap nw-tab" }, h(
+        "table",
+        { class: "grid" },
+        h("thead", null, h("tr", null, ["IP", "Name", "MAC", "Hersteller", "Ping", "System (TTL)", "BACnet", "Dienste"].map((t) => h("th", null, t)))),
+        h("tbody", null, rows)
+      )));
+    },
+    ping(body) {
+      body.appendChild(h(
+        "div",
+        { class: "row" },
+        h("span", { class: "muted" }, "Ziel"),
+        inp("ziel", "IP oder Name", "180px", () => pingen(false)),
+        h("span", { class: "muted" }, "Anzahl"),
+        inp("anzahl", "10", "60px"),
+        btn(S2.busy.ping ? "Pinge …" : "Ping", "swap", () => pingen(false), S2.busy.ping ? "" : "accent"),
+        btn(S2.busy.trace ? "Verfolge …" : "Traceroute", "flow", () => pingen(true))
+      ));
+      const P = S2.ping;
+      if (P && !P.ok) body.appendChild(h("div", { class: "infobar err", style: { marginTop: "10px" } }, icon("error"), h("div", null, P.err)));
+      if (P && P.ok) {
+        const sev = P.empfangen === 0 ? "err" : P.verlust > 0 ? "warn" : "ok";
+        body.appendChild(h(
+          "div",
+          { class: "nw-big " + sev, style: { marginTop: "10px" } },
+          h("span", { class: "nw-dot" }),
+          P.empfangen + " von " + P.gesendet + " Antworten" + (P.verlust ? " (" + P.verlust + " % Verlust)" : ""),
+          P.mittel != null ? h("span", { class: "muted" }, " · " + String(P.min).replace(".", ",") + " / " + String(P.mittel).replace(".", ",") + " / " + String(P.max).replace(".", ",") + " ms") : null
+        ));
+        if (P.art) body.appendChild(h("div", { class: "small muted" }, "Antwortet wie: " + P.art));
+        if (P.verlust > 0 && P.empfangen > 0) body.appendChild(hinweis({ sev: "warn", titel: "Paketverlust", text: "Einzelne Antworten fehlen: gestörte Leitung, überlasteter Port, WLAN-Strecke dazwischen oder das Gerät ist ausgelastet." }));
+        body.appendChild(h("pre", { class: "nw-pre" }, P.text));
+      }
+      const T = S2.trace;
+      if (T) body.appendChild(T.ok ? h("pre", { class: "nw-pre" }, T.text) : h("div", { class: "infobar err", style: { marginTop: "10px" } }, icon("error"), h("div", null, T.err)));
+    }
+  };
+  var KARTEN = [
+    ["link", "Dose & Kabel", "lan"],
+    ["ampel", "Darf ich hier scannen?", "alert"],
+    ["ip", "Adresse & DHCP", "cpu"],
+    ["lauschen", "Lauschen: Switch, VLAN, Nachbarn", "eye"],
+    ["scan", "Suchlauf im Netz", "search"],
+    ["ping", "Ping & Traceroute", "swap"]
+  ];
+  function paint3(key) {
+    const el = S2.el[key];
+    if (!el || !document.body.contains(el)) return;
+    const body = el.querySelector(".nw-body");
+    body.innerHTML = "";
+    try {
+      RENDER2[key](body);
+    } catch (e) {
+      console.error(e);
+      body.appendChild(h("div", { class: "infobar err" }, icon("error"), h("div", null, String(e.message || e))));
+    }
+  }
+  function paintAll() {
+    for (const [k] of KARTEN) paint3(k);
+  }
+  function layout2() {
+    const root = S2._root;
+    if (!root || !document.body.contains(root)) return;
+    root.innerHTML = "";
+    S2.el = {};
+    if (!S2.lokal && !S2.demo) {
+      root.appendChild(h("div", { class: "infobar warn" }, icon("alert"), h(
+        "div",
+        null,
+        h("b", null, "Nur über die .exe. "),
+        "Der Netzwerk-Scanner arbeitet über den Hintergrunddienst. Bitte ",
+        h("code", null, "DDC-Werkbank.exe"),
+        " starten – sie öffnet die Werkbank unter ",
+        h("code", null, "http://localhost:47902"),
+        ". Als Datei geöffnet darf die Seite den Dienst hierfür nicht nutzen.",
+        h("div", { class: "row", style: { marginTop: "10px" } }, btn("Vorführung ansehen", "eye", () => {
+          S2.demo = true;
+          store.set("netzDemo", true);
+          start2();
+        }))
+      )));
+      return;
+    }
+    if (S2.health === "down") {
+      root.appendChild(h("div", { class: "infobar warn" }, icon("alert"), h(
+        "div",
+        null,
+        h("b", null, "Der Hintergrunddienst läuft nicht. "),
+        "Bitte ",
+        h("code", null, "DDC-Werkbank.exe"),
+        " (Version mit Netzwerk-Scanner) starten.",
+        h("div", { class: "row", style: { marginTop: "10px" } }, btn("Erneut prüfen", "clock", start2, "accent"))
+      )));
+      return;
+    }
+    if (!S2.liste) {
+      root.appendChild(h("div", { class: "card" }, S2.err ? h("div", { class: "infobar err" }, icon("error"), h("div", null, S2.err, h("div", { style: { marginTop: "8px" } }, btn("Erneut", "clock", start2)))) : h("div", { class: "row" }, spin(), "Lese Netzwerkkarten …")));
+      return;
+    }
+    const opts = S2.liste.adapter.map((a) => [a.name, a.name + " – " + (a.link ? "Link" : "kein Link") + " · " + ({ ethernet: "LAN", wlan: "WLAN", bluetooth: "Bluetooth" }[a.typ] || a.typ)]);
+    root.appendChild(h("div", { class: "card", style: { marginBottom: "12px" } }, h(
+      "div",
+      { class: "row" },
+      h("span", { class: "muted" }, "Netzwerkkarte:"),
+      opts.length ? selectEl(opts, S2.sel, (v) => {
+        S2.sel = v;
+        store.set("netzAdapter", v);
+        beobachten(false);
+        S2.lauschen = null;
+        S2.scan = null;
+        S2.ports = {};
+        S2.form.bereich = "";
+        const ip = eigeneIp(cur());
+        if (ip) S2.form.bereich = netzVon(ip.ip, ip.prefix);
+        layout2();
+      }) : h("b", null, "keine gefunden"),
+      btn("Neu einlesen", "clock", () => busy("laden", async () => {
+        await laden();
+        layout2();
+      })),
+      S2.busy.laden ? spin() : null,
+      h("span", { class: "grow" }),
+      chk("Vorführung", S2.demo, (v) => {
+        S2.demo = v;
+        store.set("netzDemo", v);
+        S2.lauschen = null;
+        S2.scan = null;
+        S2.ports = {};
+        S2.ping = null;
+        S2.trace = null;
+        S2.form.bereich = "";
+        start2();
+      })
+    )));
+    if (S2.demo) root.appendChild(h("div", { class: "infobar inf", style: { marginBottom: "12px" } }, icon("info"), h("div", null, "Vorführung mit einem erfundenen GA-Netz – nichts davon ist echt, am Laptop wird nichts geändert.")));
+    if (!cur()) {
+      root.appendChild(h("div", { class: "card" }, emptyState("lan", "Keine Netzwerkkarte", "Windows meldet keine physische Netzwerkkarte.")));
+      return;
+    }
+    const grid = h("div", { class: "nw-grid" });
+    for (const [k, t, i] of KARTEN) {
+      const c = card(k, t, i);
+      c.classList.add("nwk-" + k);
+      S2.el[k] = c;
+      grid.appendChild(c);
+    }
+    root.appendChild(grid);
+    paintAll();
+  }
+  async function start2() {
+    S2.liste = null;
+    S2.err = "";
+    S2.health = "unknown";
+    layout2();
+    if (!S2.lokal && !S2.demo) return;
+    await laden();
+    layout2();
+  }
+  VIEWS.add({
+    id: "netzwerk",
+    label: "Netzwerk",
+    icon: "lan",
+    group: 3,
+    order: 330,
+    render(root) {
+      root.appendChild(pageHead("Netzwerk", "Laptop an die LAN-Dose: Link und Kabel, DHCP, feste IP, Switch/VLAN, wer ist im Netz, Ping. Über den lokalen Dienst."));
+      const body = h("div", { class: "page-body" });
+      root.appendChild(body);
+      S2._root = body;
+      if (S2.liste) layout2();
+      else start2();
     }
   });
 
@@ -16552,7 +17313,7 @@ table.wdoc tr.grp .grp-name:hover { color: var(--accent); text-decoration: under
   init_persist();
   init_wtgml();
   var api = {
-    version: "0.10.0",
+    version: "0.11.0",
     register: ALL,
     state: APP,
     curC,

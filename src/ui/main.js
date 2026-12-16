@@ -28,6 +28,7 @@ import "./wartung/in-datenpunkten.js";
 import "./views/online.js";
 import "./views/online-kp.js";
 import "./views/ddc3000-sichern.js";
+import "./views/netzwerk.js";
 import "./trend/trend.js";
 import { ALL } from "./core/ext.js";
 import { APP, byCid, curC } from "./core/state.js";

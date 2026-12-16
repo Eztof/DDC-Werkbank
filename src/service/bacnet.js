@@ -236,4 +236,33 @@ async function browse(ip, inst, withNames, opts) {
   } finally { se.close(); }
 }
 
-module.exports = { identify, readValues, browse, oidOf, Session };
+// Alle BACnet-Geräte im Netz: Who-Is als Broadcast, I-Ams sammeln, dann Name/Modell lesen
+const WHOIS_BC = Buffer.from([0x81, 0x0B, 0x00, 0x08, 0x01, 0x00, 0x10, 0x08]);
+async function discover(broadcast, ms, opts) {
+  const se = new Session(); if (opts && opts.port) se.dst = opts.port; await se.open();
+  try {
+    const found = new Map();
+    const orig = se._dispatch.bind(se);
+    se._dispatch = (d, rinfo) => {
+      const a = apduOffset(d);
+      if (a != null && (d[a] >> 4) === 1 && d[a + 1] === 0x00 && d[a + 2] === 0xC4) {
+        const inst = d.readUInt32BE(a + 3) & 0x3FFFFF;
+        const r1 = decodeValue(d, a + 7), r2 = r1 && decodeValue(d, r1.next), r3 = r2 && decodeValue(d, r2.next);
+        const k = rinfo.address + '#' + inst;
+        if (!found.has(k)) found.set(k, { ip: rinfo.address, inst, vendor: r3 ? r3.v : null });
+        return;
+      }
+      orig(d, rinfo);
+    };
+    await new Promise(res => se.sock.send(WHOIS_BC, se.dst, broadcast, () => res()));
+    await new Promise(res => setTimeout(res, ms || 3000));
+    const list = [...found.values()].slice(0, 60);
+    await Promise.all(list.map(async g => {
+      const n = await se.readProp(g.ip, DEV, g.inst, 77, null, 1500); g.name = n.ok ? n.value : '';
+      const m = await se.readProp(g.ip, DEV, g.inst, 70, null, 1500); g.model = m.ok ? m.value : '';
+    }));
+    return { ok: true, port: se.port, geraete: list };
+  } finally { se.close(); }
+}
+
+module.exports = { identify, readValues, browse, discover, oidOf, Session };

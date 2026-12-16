@@ -1,5 +1,5 @@
-DDC-Werkbank – Version 0.9
-==========================
+DDC-Werkbank – Version 0.11
+===========================
 
 Aktualisieren
 -------------
@@ -44,6 +44,31 @@ Reiter „K&P direkt“     wie das Service-Tool (Port 18090): nach Anmeldung mi
                         IP aus der Sicherung (änderbar). Eine, mehrere
                         (anhaken) oder alle gleichzeitig verbinden.
                         „automatisch alle … s“: Abfrage-Takt frei einstellbar.
+
+Netzwerk (LAN-Dose prüfen)
+--------------------------
+Reiter „Netzwerk“ – nur über die .exe (http://localhost:47902). Laptop an die
+Dose stecken, Netzwerkkarte wählen:
+  Dose & Kabel     Link ja/nein („blind“), Geschwindigkeit, Duplex,
+                   Fehlerzähler, Deutung (z. B. nur 100 Mbit/s → Paare
+                   blau/braun?). „Link beobachten“ zeigt Wackelkontakte.
+                   Welche Ader genau vertauscht ist, misst nur ein
+                   Kabeltester – die Karte zeigt es nur indirekt.
+  Adresse & DHCP   DHCP an/aus, IP, Gateway, DNS, 802.1X. Feste IP,
+                   zusätzliche IP, DHCP an, „Zurück auf vorher“ (Windows
+                   fragt nach Adminrechten; der Zustand vor der ersten
+                   Änderung steht in daten\netz-vorher.json).
+  Darf ich scannen? Ampel: Firmendomäne, 802.1X, DHCP-Domäne, Internet,
+                   Windows-Rechner im Netz → Vorsicht.
+  Lauschen         hört 1 Minute mit (Windows-eigenes pktmon, Adminrechte):
+                   Switch und Port (LLDP/CDP), VLAN, DHCP-Server, welche
+                   Netze hier sprechen + Vorschlag für eine freie IP.
+                   Sendet nichts.
+  Suchlauf         Ping + ARP + BACnet Who-Is im Bereich, Hersteller aus
+                   der MAC (GA-Hersteller markiert), „Dienste“ prüft
+                   übliche Ports (Web, K&P 18090, Modbus, SSH …).
+  Ping/Traceroute  Serie mit Verlust und Zeiten.
+„Vorführung“ zeigt alles mit einem erfundenen Netz, ohne etwas zu ändern.
 
 DDC3000 sichern (RS232)
 -----------------------

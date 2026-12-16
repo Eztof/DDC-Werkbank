@@ -32,13 +32,17 @@ src/ui/                 Oberfläche (wird zu EINER HTML-Datei gebaut)
   p90/                  DDC3000 über RS232 (P90): Protokoll, Sicherung, Web Serial, nachgebaute DDC
                         (Protokoll: docs/P90-PROTOKOLL.md)
   shell/                Fenster-Gerüst, Navigation, Suche, Laden
-  views/                Ansichten: Start/Übersicht, Datenpunkte, Programm, Befunde/Zeit, Online, DDC3000 sichern
+  views/                Ansichten: Start/Übersicht, Datenpunkte, Programm, Befunde/Zeit, Online, DDC3000 sichern,
+                        netzwerk.js (LAN-Dose prüfen: Link, DHCP/IP, Lauschen, Suchlauf, Ping)
   trend/                Trendviewer: trendviewer.html (eigenständiger Viewer, eingebettet als Rahmen),
                         trend.js (Ansicht + Format „Trenddatei“ für .xml mit <TREND>)
   wartung/              Wartungsdoku: Generator, Anlagen, WTGML, Ansicht, Verknüpfung, Zu-/Abluft,
                         in-datenpunkten.js (Doku-Spalte/Filter/Knopf in den Datenpunkten)
   styles/               CSS, in Nummern-Reihenfolge zusammengefügt
-src/service/            Hintergrunddienst (Node, wird zur .exe): server.js, bacnet.js
+src/service/            Hintergrunddienst (Node, wird zur .exe): server.js, bacnet.js, ctos.js, dateien.js,
+                        netz.js (Windows: PowerShell/netsh/ping/arp/pktmon), netz-lesen.js (Auswerter: pcapng,
+                        LLDP/CDP/ARP/DHCP), netz-deutung.js (auch in der Oberfläche), netz-demo.js (Vorführnetz);
+                        oui-kurz.json (Herstellertabelle) entsteht beim Bauen aus oui-data
 tools/build.mjs         baut DDC-Werkbank/ui/DDC-Werkbank.html
 tools/package.mjs       baut dist/DDC-Werkbank/ mit .exe und ZIP
 test/                   Tests im Browser: Ansichten, Online→Datenpunkte, Wartungsdoku,

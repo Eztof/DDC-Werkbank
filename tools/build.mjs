@@ -13,6 +13,18 @@ const UI = path.join(ROOT, "src", "ui");
 const OUT = path.join(ROOT, "DDC-Werkbank", "ui", "DDC-Werkbank.html");
 const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 
+/* Herstellertabelle (IEEE-OUI) für den Netzwerk-Scanner des Dienstes: kurz, nur erste Zeile */
+function buildOui() {
+  const out = path.join(ROOT, "src", "service", "oui-kurz.json");
+  const src = path.join(ROOT, "node_modules", "oui-data", "index.json");
+  if (!fs.existsSync(src)) { console.log("oui-data fehlt – Herstellernamen nur eingeschränkt"); return; }
+  if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs) return;
+  const all = JSON.parse(fs.readFileSync(src, "utf8")), kurz = {};
+  for (const [k, v] of Object.entries(all)) kurz[k.toLowerCase()] = String(v).split("\n")[0].trim().slice(0, 48);
+  fs.writeFileSync(out, JSON.stringify(kurz));
+  console.log("gebaut: src/service/oui-kurz.json (" + Object.keys(kurz).length + " Hersteller)");
+}
+
 async function build() {
   const js = await esbuild.build({
     entryPoints: [path.join(UI, "main.js")],
@@ -33,6 +45,7 @@ async function build() {
   console.log("gebaut: " + path.relative(ROOT, OUT) + " (" + Math.round(html.length / 1024) + " KB)");
 }
 
+buildOui();
 await build();
 if (process.argv.includes("--watch")) {
   let t = null;

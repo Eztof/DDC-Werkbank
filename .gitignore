@@ -2,3 +2,4 @@ node_modules/
 dist/
 DDC-Werkbank/config.json
 DDC-Werkbank/daten/
+src/service/oui-kurz.json

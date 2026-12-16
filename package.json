@@ -1,6 +1,6 @@
 {
   "name": "ddc-werkbank",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "DDC-Werkbank: Sicherungen von Kieback&Peter-Zentralen auswerten und Wartungsdokus erstellen",
   "type": "module",
@@ -14,6 +14,7 @@
   "devDependencies": {
     "@yao-pkg/pkg": "6.23.0",
     "esbuild": "0.25.12",
+    "oui-data": "2.1.79",
     "playwright": "1.56.1"
   }
 }

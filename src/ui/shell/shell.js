@@ -14,6 +14,7 @@ import { activeFindings, isIgnored, pref, refreshSev, setPref } from "../core/pe
    Oberfläche: Symbole, Zustand, Fenster-Gerüst, Navigation, Laden
    ========================================================================= */
 const ICONS = {
+  lan: "M4 5h16v11H4zM9 16v3h6v-3M7.5 8.5v3M10.5 8.5v3M13.5 8.5v3M16.5 8.5v3",
   trend: "M3.5 20.5h17M3.5 3.5v17M6 16l4-5 3 3 5-7 2.5 2.5",
   home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z",
   overview: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",

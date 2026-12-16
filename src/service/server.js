@@ -12,8 +12,10 @@ const { exec } = require('child_process');
 const B = require('./bacnet.js');
 const K = require('./ctos.js');
 const D = require('./dateien.js');
+const N = require('./netz.js');
+const NDEMO = require('./netz-demo.js').demo();
 
-const VERSION = '0.4';
+const VERSION = '0.5';
 const PORT = parseInt(process.env.WERKBANK_PORT, 10) || 47902;   // anderer Port nur für Tests
 
 /* Ordner neben der .exe (in der Entwicklung: DDC-Werkbank\ im Repo oder WERKBANK_DIR) */
@@ -104,9 +106,10 @@ async function handleApi(req, res, u) {
   const q = u.searchParams;
   if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(); return; }
 
-  if (u.pathname === '/api/health') return sendJson(res, { ok: true, service: 'DDC-Werkbank', version: VERSION, port: PORT, data: true, wd: true });
+  if (u.pathname === '/api/health') return sendJson(res, { ok: true, service: 'DDC-Werkbank', version: VERSION, port: PORT, data: true, wd: true, netz: true });
 
   if (u.pathname.startsWith('/api/wd/')) return handleWd(req, res, u);
+  if (u.pathname.startsWith('/api/netz/')) return handleNetz(req, res, u);
 
   if (u.pathname.startsWith('/api/data/')) {
     const name = u.pathname.slice('/api/data/'.length);
@@ -164,6 +167,39 @@ async function handleWd(req, res, u) {
     return send(await D.schreiben(body));
   }
   send({ ok: false, err: 'unbekannte Route' }, 404);
+}
+
+/* Netzwerk-Scanner: Adapter, Link, Ping, Suchlauf, Ports, IP ändern, Lauschen (nur für die eigene Seite) */
+async function handleNetz(req, res, u) {
+  const send = (obj, code) => { res.writeHead(code || 200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); };
+  if (!D.erlaubt(req.headers, PORT)) return send({ ok: false, err: 'nur für die Werkbank-Seite selbst' }, 403);
+  const what = u.pathname.slice('/api/netz/'.length), q = u.searchParams;
+  const demo = q.get('demo') === '1' ? NDEMO : null;
+  const VORHER = path.join(DATA_DIR, 'netz-vorher.json');
+  let body = {};
+  if (req.method === 'POST') { try { body = await readBody(req, 64 * 1024); } catch (e) { return send({ ok: false, err: 'ungültiger Body' }, 400); } }
+  try {
+    if (what === 'adapter') {
+      const r = demo ? demo.adapter() : await N.adapter();
+      r.vorher = Object.keys(await N.vorherLesen(VORHER));
+      return send(r);
+    }
+    if (what === 'link') return send(demo ? demo.link() : await N.linkZustand(String(q.get('name') || '')));
+    if (what === 'internet') return send(demo ? { ok: true, dns: false, internet: false } : await N.internet());
+    if (req.method !== 'POST') return send({ ok: false, err: 'POST erwartet' }, 405);
+    const ziel = String(body.ziel || '').trim();
+    const quelle = typeof body.quelle === 'string' && /^[\d.]+$/.test(body.quelle) ? body.quelle : '';
+    const zielOk = /^[a-z0-9]([a-z0-9.-]{0,250})$/i.test(ziel);
+    if (what === 'ping') { if (!zielOk) return send({ ok: false, err: 'Ziel ungültig' }); return send(demo ? demo.ping(ziel, body.anzahl) : await N.pingSerie(ziel, body.anzahl, quelle)); }
+    if (what === 'trace') { if (!zielOk) return send({ ok: false, err: 'Ziel ungültig' }); return send(demo ? { ok: true, text: ' 1    <1 ms    <1 ms    <1 ms  ' + ziel } : await N.traceroute(ziel)); }
+    if (what === 'scan') return send(await N.scan(Object.assign({}, body, { quelle }), demo));
+    if (what === 'ports') return send(demo ? demo.ports(String(body.ip)) : await N.portsPruefen(String(body.ip || ''), quelle));
+    if (what === 'ip') return send(await N.ipSetzen(body, VORHER, demo));
+    if (what === 'lauschen') return send(await N.lauschen(body, demo));
+    return send({ ok: false, err: 'unbekannte Route' }, 404);
+  } catch (e) {
+    return send({ ok: false, err: String(e && e.message || e) });
+  }
 }
 
 /* K&P direkt: status · verbinden · lesen · explorer · trennen */
